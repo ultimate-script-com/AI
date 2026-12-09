@@ -1,0 +1,524 @@
+/* 全体の基本設定 */
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    color-scheme: light;
+    font-family:
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+    color: #1f2933;
+    background: #ffffff;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+body {
+    margin: 0;
+    min-width: 280px;
+    background: #ffffff;
+}
+
+main {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 12px;
+}
+
+.page-header {
+    margin: 0 0 12px;
+}
+
+h1 {
+    margin: 0;
+    font-size: clamp(1.35rem, 4.5vw, 1.75rem);
+    line-height: 1.25;
+}
+
+.subtitle {
+    margin: 4px 0 0;
+    color: #52606d;
+    font-size: 1rem;
+}
+
+h2 {
+    margin: 0 0 12px;
+    font-size: 1.2rem;
+    line-height: 1.3;
+}
+
+h3 {
+    margin: 18px 0 8px;
+    font-size: 1.05rem;
+    line-height: 1.35;
+}
+
+.card {
+    margin: 0 0 12px;
+    padding: 12px;
+    border: 1px solid #d8dee5;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+/* 上部の主要操作 */
+.status-row,
+.control-row,
+.progress-info {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.status-row {
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 1.1rem;
+}
+
+.turn-label {
+    font-size: 1.2rem;
+}
+
+.mode-label,
+.helper-text {
+    color: #52606d;
+}
+
+.mode-label {
+    font-size: 0.95rem;
+}
+
+.section-label {
+    margin: 10px 0 7px;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.game-actions,
+.training-actions,
+.storage-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.mode-button {
+    grid-column: 1 / -1;
+}
+
+button,
+input,
+select {
+    max-width: 100%;
+    font: inherit;
+}
+
+button {
+    min-width: 0;
+    min-height: 48px;
+    padding: 10px 12px;
+    border: 1px solid #14532d;
+    border-radius: 7px;
+    background: #166534;
+    color: #ffffff;
+    font-weight: 700;
+    line-height: 1.25;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+button.secondary {
+    border-color: #aab4bf;
+    background: #f3f5f7;
+    color: #1f2933;
+}
+
+button.danger {
+    border-color: #b42318;
+    background: #fff5f4;
+    color: #b42318;
+}
+
+button:disabled,
+input:disabled,
+select:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 2px;
+}
+
+label {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    min-width: 0;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+input,
+select {
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 1px solid #aab4bf;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #1f2933;
+}
+
+.player-setting {
+    margin-top: 10px;
+}
+
+.player-setting select {
+    min-width: 90px;
+}
+
+.helper-text {
+    margin: 8px 0 0;
+    font-size: 0.9rem;
+    line-height: 1.45;
+}
+
+.learning-label {
+    margin-top: 16px;
+}
+
+.training-settings,
+.parameter-settings {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.training-settings label,
+.parameter-settings label {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+}
+
+.training-settings select,
+.training-settings input,
+.parameter-settings input {
+    width: 100%;
+}
+
+.mode-hint {
+    min-height: 1.4em;
+}
+
+.training-actions {
+    margin-top: 10px;
+}
+
+#train {
+    min-height: 52px;
+    font-size: 1.08rem;
+}
+
+#stop {
+    min-height: 52px;
+}
+
+/* 盤面と対局中の情報 */
+.board-card {
+    text-align: center;
+}
+
+.board {
+    display: block;
+    width: 100%;
+    max-width: 480px;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    margin: 0 auto;
+    border: 1px solid #8b7355;
+    border-radius: 4px;
+    touch-action: manipulation;
+}
+
+.message {
+    min-height: 1.5em;
+    margin: 12px 0 8px;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.piece-counts {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin: 8px 0 12px;
+    font-size: 1rem;
+}
+
+.next-preview-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+    text-align: left;
+}
+
+.next-preview-card {
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid #c7cfd8;
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+.next-preview-card.active {
+    border: 2px solid #166534;
+    padding: 9px;
+}
+
+.next-preview-title {
+    margin-bottom: 7px;
+    font-size: 0.95rem;
+    font-weight: 750;
+    line-height: 1.3;
+}
+
+.next-preview-content {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+}
+
+.next-stone {
+    display: flex;
+    flex: 0 0 52px;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border: 2px solid #202020;
+    border-radius: 50%;
+    font-size: 1.45rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.next-stone.black {
+    background: #202020;
+    color: #ffffff;
+}
+
+.next-stone.white {
+    border-color: #707780;
+    background: #ffffff;
+    color: #1f2933;
+}
+
+.preview-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.next-player {
+    font-size: 1rem;
+    font-weight: 750;
+    line-height: 1.3;
+}
+
+.next-role {
+    margin-top: 3px;
+    color: #52606d;
+    font-size: 0.9rem;
+    line-height: 1.3;
+}
+
+.preview-note {
+    text-align: left;
+}
+
+.legend {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-top: 10px;
+    font-size: 0.95rem;
+}
+
+.dot {
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    margin-right: 5px;
+    border: 1px solid #737b84;
+    border-radius: 50%;
+    vertical-align: -2px;
+}
+
+.legend-black {
+    background: #222222;
+}
+
+.legend-white {
+    background: #ffffff;
+}
+
+/* 学習状況と統計 */
+progress {
+    display: block;
+    width: 100%;
+    height: 14px;
+    margin: 8px 0;
+    accent-color: #166534;
+}
+
+.progress-info {
+    justify-content: space-between;
+    color: #52606d;
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.stat {
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid #d8dee5;
+    border-radius: 7px;
+    text-align: center;
+}
+
+.stat b {
+    display: block;
+    font-size: 1.15rem;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.stat span {
+    display: block;
+    margin-top: 3px;
+    color: #52606d;
+    font-size: 0.9rem;
+    line-height: 1.3;
+}
+
+.parameter-settings {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* 保存機能とルール説明 */
+.storage-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.rules-card summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    font-size: 1.05rem;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.rules-content {
+    padding-top: 8px;
+}
+
+.rules-content p {
+    margin: 10px 0;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+/* 画面が広い場合は操作ボタンを横並びにする */
+@media (min-width: 560px) {
+    main {
+        padding: 20px;
+    }
+
+    .card {
+        padding: 16px;
+    }
+
+    .game-actions {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .mode-button {
+        grid-column: auto;
+    }
+
+    .training-settings {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .next-preview-grid {
+        gap: 12px;
+    }
+
+    .next-stone {
+        flex-basis: 60px;
+        width: 60px;
+        height: 60px;
+        font-size: 1.65rem;
+    }
+}
+
+/* とても狭い画面でも文字と盤面をはみ出させない */
+@media (max-width: 360px) {
+    main {
+        padding: 8px;
+    }
+
+    .card {
+        padding: 10px;
+    }
+
+    .next-preview-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .next-preview-content {
+        gap: 12px;
+    }
+
+    .next-stone {
+        flex-basis: 56px;
+        width: 56px;
+        height: 56px;
+    }
+
+    .progress-info {
+        justify-content: flex-start;
+        gap: 6px 14px;
+    }
+}

@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="ja">
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1, viewport-fit=cover"
+        />
+        <meta name="theme-color" content="#ffffff" />
+        <title>黒白・ゼロ和ライン消去 3×3 Q-learning</title>
+        <link rel="stylesheet" href="style.css" />
+        <script src="script.js" defer></script>
+    </head>
+    <body>
+        <main>
+            <header class="page-header">
+                <h1>黒白・ゼロ和ライン消去ゲーム</h1>
+                <p class="subtitle">3×3・Q-learning AI</p>
+            </header>
+
+            <!-- よく使う対局操作と学習開始操作を画面上部にまとめる -->
+            <section
+                class="card primary-controls"
+                aria-label="対局と学習の操作"
+            >
+                <div class="status-row">
+                    <b id="turn" class="turn-label">黒の番</b>
+                    <span id="mode" class="mode-label">人間 vs AI</span>
+                </div>
+
+                <div class="section-label">対局操作</div>
+                <div class="game-actions">
+                    <button id="new" type="button">新しい対局</button>
+                    <button id="undo" class="secondary" type="button">
+                        1手戻す
+                    </button>
+                    <button
+                        id="modeBtn"
+                        class="secondary mode-button"
+                        type="button"
+                    >
+                        AI同士に切替
+                    </button>
+                </div>
+
+                <div class="control-row player-setting">
+                    <label for="humanColor">あなたの色</label>
+                    <select id="humanColor">
+                        <option value="1">黒</option>
+                        <option value="2">白</option>
+                    </select>
+                    <span class="helper-text"
+                        >数字は各色ごとに −1 → 0 → +1 の順で循環します。</span
+                    >
+                </div>
+
+                <div class="section-label learning-label">学習操作</div>
+                <div class="training-settings">
+                    <label for="trainMode"
+                        >学習モード
+                        <select id="trainMode">
+                            <option value="manual" selected>
+                                手動停止まで連続
+                            </option>
+                            <option value="episodes">対局数で学習</option>
+                        </select>
+                    </label>
+                    <label for="episodes"
+                        >対局数
+                        <input
+                            id="episodes"
+                            type="number"
+                            min="1"
+                            max="100000000"
+                            step="1000"
+                            value="1000000"
+                            inputmode="numeric"
+                        />
+                    </label>
+                </div>
+                <p id="modeHint" class="helper-text mode-hint">
+                    停止ボタンを押すまで学習を続けます。
+                </p>
+                <div class="training-actions">
+                    <button id="train" type="button" disabled>学習開始</button>
+                    <button id="stop" class="secondary" type="button" disabled>
+                        停止
+                    </button>
+                </div>
+            </section>
+
+            <!-- 盤面は画面上部に大きく表示し、操作しやすくする -->
+            <section class="card board-card" aria-label="ゲーム盤">
+                <canvas
+                    id="board"
+                    class="board"
+                    width="480"
+                    height="480"
+                    aria-label="3×3の黒白数字ゲーム盤"
+                ></canvas>
+                <p id="msg" class="message" role="status" aria-live="polite">
+                    黒の番です（次に置く数字：−1）。マスを選んでください。
+                </p>
+                <div class="piece-counts">
+                    <span>黒の駒 <b id="blackCount">0</b></span>
+                    <span>白の駒 <b id="whiteCount">0</b></span>
+                    <span>配置手数 <b id="moveCount">0</b></span>
+                </div>
+
+                <div class="next-preview-grid" aria-live="polite">
+                    <div
+                        class="next-preview-card active"
+                        id="currentPreviewCard"
+                    >
+                        <div class="next-preview-title">今から置く石</div>
+                        <div class="next-preview-content">
+                            <div
+                                class="next-stone black"
+                                id="currentPreviewStone"
+                            >
+                                −1
+                            </div>
+                            <div class="preview-text">
+                                <div
+                                    class="next-player"
+                                    id="currentPreviewPlayer"
+                                >
+                                    黒（あなた）
+                                </div>
+                                <div class="next-role" id="currentPreviewRole">
+                                    あなたの番
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="next-preview-card" id="opponentPreviewCard">
+                        <div class="next-preview-title">相手が次に置く石</div>
+                        <div class="next-preview-content">
+                            <div
+                                class="next-stone white"
+                                id="opponentPreviewStone"
+                            >
+                                +1
+                            </div>
+                            <div class="preview-text">
+                                <div
+                                    class="next-player"
+                                    id="opponentPreviewPlayer"
+                                >
+                                    白（AI）
+                                </div>
+                                <div class="next-role" id="opponentPreviewRole">
+                                    次の手番
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <p class="helper-text preview-note">
+                    大きな石は、各プレイヤーが次に使う数字を示します。
+                </p>
+                <div class="legend">
+                    <span
+                        ><i class="dot legend-black"></i>黒（−1 / 0 / +1）</span
+                    >
+                    <span
+                        ><i class="dot legend-white"></i>白（−1 / 0 / +1）</span
+                    >
+                </div>
+            </section>
+
+            <!-- 詳細な数値や学習状況は盤面より下にまとめる -->
+            <section class="card learning-data" aria-label="学習状況">
+                <h2>学習状況</h2>
+                <progress id="prog" value="0" max="100"></progress>
+                <div class="progress-info">
+                    <span id="done">0局</span>
+                    <span id="speed">0 局/秒</span>
+                    <span id="elapsed">0秒</span>
+                </div>
+
+                <h3>直近100局の結果</h3>
+                <div class="stats">
+                    <div class="stat">
+                        <b id="blackRate">—</b><span>黒の勝率</span>
+                    </div>
+                    <div class="stat">
+                        <b id="whiteRate">—</b><span>白の勝率</span>
+                    </div>
+                    <div class="stat">
+                        <b id="drawRate">—</b><span>引分率</span>
+                    </div>
+                </div>
+
+                <h3>学習データ</h3>
+                <div class="stats">
+                    <div class="stat">
+                        <b id="games">0</b><span>累計対局数</span>
+                    </div>
+                    <div class="stat">
+                        <b id="states">0</b><span>圧縮後Q状態数</span>
+                    </div>
+                    <div class="stat">
+                        <b id="qMemory">0 MiB</b><span>Q値配列の概算</span>
+                    </div>
+                    <div class="stat">
+                        <b id="equivStates">0</b><span>対称展開換算状態数</span>
+                    </div>
+                    <div class="stat">
+                        <b id="compressionRate">—</b><span>理論圧縮率</span>
+                    </div>
+                    <div class="stat">
+                        <b id="stateVisits">0</b><span>累計状態訪問</span>
+                    </div>
+                </div>
+
+                <h3>学習パラメータ</h3>
+                <div class="parameter-settings">
+                    <label for="alpha"
+                        >α（学習率）
+                        <input
+                            id="alpha"
+                            type="number"
+                            min="0"
+                            max="1"
+                            step=".01"
+                            value=".15"
+                            inputmode="decimal"
+                        />
+                    </label>
+                    <label for="epsilon"
+                        >ε（探索率）
+                        <input
+                            id="epsilon"
+                            type="number"
+                            min="0"
+                            max="1"
+                            step=".01"
+                            value=".20"
+                            inputmode="decimal"
+                        />
+                    </label>
+                    <label for="gamma"
+                        >γ（割引率）
+                        <input
+                            id="gamma"
+                            type="number"
+                            min="0"
+                            max="1"
+                            step=".01"
+                            value=".95"
+                            inputmode="decimal"
+                        />
+                    </label>
+                </div>
+            </section>
+
+            <section class="card storage-card" aria-label="学習データの保存">
+                <h2>学習データの保存</h2>
+                <div class="storage-actions">
+                    <button class="secondary" id="save" type="button">
+                        今すぐ保存
+                    </button>
+                    <button class="secondary" id="load" type="button">
+                        読み込み
+                    </button>
+                    <button class="secondary" id="export" type="button">
+                        JSON書き出し
+                    </button>
+                    <button class="danger" id="reset" type="button">
+                        初期化
+                    </button>
+                </div>
+                <p id="storageStatus" class="helper-text" aria-live="polite">
+                    保存領域を確認しています…
+                </p>
+                <p class="helper-text">
+                    このゲーム専用のIndexedDB領域に保存します。1分ごとに変更されたQ状態を自動保存します。長時間学習では、念のためJSON書き出しも利用してください。
+                </p>
+            </section>
+
+            <details class="card rules-card">
+                <summary>ゲームルール・学習方式</summary>
+                <div class="rules-content">
+                    <p>
+                        黒と白は必ず交互に、空いているマスへ自分の色の数字を置きます。各プレイヤーは自分の手番ごとに
+                        −1 → 0 → +1
+                        を繰り返します。各対局で先手の初手は−1、後手の初手は+1です。
+                    </p>
+                    <p>
+                        縦・横・斜めの各3マスがすべて埋まり、その数字の合計が0になったラインは色に関係なく直ちに消去します。ただし、そのラインを完成させた今回の石は残し、他の石を消去します。消去されても手番は必ず相手へ移り、連続手はできません。
+                    </p>
+                    <p>
+                        消去後、同色3マスで合計が0以外のラインが残っていれば、その色が勝利します。9マスが埋まり勝者がいない場合、または同じ盤面・手番・次の数字の組み合わせが同一対局中に再出現した場合は引き分けです。
+                    </p>
+                    <p>
+                        Q-learningはゼロ和方式です。終局報酬は勝ち +1、負け
+                        −1、引き分け
+                        0。非終局の更新では、次状態が相手の手番になるため target
+                        = −γ × maxQ(次状態)
+                        とします。自己対局では先手を黒・白で交代します。
+                    </p>
+                    <p>
+                        Q状態には盤面、手番、黒の次数字位相、白の次数字位相を含めます。盤面の回転4方向・反転後の回転4方向を正規化して統合し、行動位置も同じ座標変換で対応させます。Q状態数に固定上限はありません。
+                    </p>
+                </div>
+            </details>
+        </main>
+    </body>
+</html>
