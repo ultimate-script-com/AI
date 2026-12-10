@@ -63,7 +63,7 @@ export class QLearning {
 
   // 1局の自己対局を実行し、終了後にQ値を逆方向へ更新する。
   trainOne(epsilon, alpha, gamma) {
-    // 先手を対局ごとに交代し、先手−1・後手+1から開始する。
+    // 先手を対局ごとに交代し、先手−1・後手+1から開始し、それぞれ −1 → 0 → +1 → 0 の順で繰り返す。
     const startingPlayer = this.games % 2 === 0 ? BLACK : WHITE;
     const startingNumbers = startingPlayer === BLACK ? [0, 2] : [2, 0];
     const game = createGameState(startingPlayer, startingNumbers);
@@ -149,7 +149,7 @@ export class QLearning {
   getMetadata() {
     return {
       version: 1,
-      game: "zero-line-3x3-no-symmetry-cyclic-minus1-0-plus1",
+      game: "zero-line-3x3-no-symmetry-triangle-minus1-0-plus1-0",
       games: this.games,
       recentResults: this.recentResults.slice(),
       totalStateVisits: this.totalStateVisits,

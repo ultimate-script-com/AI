@@ -21,7 +21,7 @@ export class TrainingController {
       epsilon = 0.2,
       gamma = 0.95,
       onProgress = () => {},
-      onSaveError = () => {},
+      onSaveError = () => {}
     } = options;
 
     this.running = true;
@@ -57,7 +57,7 @@ export class TrainingController {
         }
 
         // ブラウザに描画や停止ボタンの処理機会を渡す
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise(resolve => setTimeout(resolve, 0));
       }
     } finally {
       this.running = false;
@@ -77,7 +77,7 @@ export class TrainingController {
       completed,
       elapsed,
       reachedTarget: mode === "episodes" && completed >= target,
-      saved,
+      saved
     };
   }
 }

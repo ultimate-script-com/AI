@@ -1,10 +1,10 @@
 // IndexedDBへの保存・読み込み
 
-const DATABASE_NAME = "zero-line-3x3-no-symmetry-cyclic-minus1-0-plus1-v1";
+const DATABASE_NAME = "zero-line-3x3-no-symmetry-triangle-minus1-0-plus1-0-v1";
 const DATABASE_VERSION = 1;
 const STATE_STORE = "qstates";
 const META_STORE = "metadata";
-const GAME_ID = "zero-line-3x3-no-symmetry-cyclic-minus1-0-plus1";
+const GAME_ID = "zero-line-3x3-no-symmetry-triangle-minus1-0-plus1-0";
 
 export class LearningStorage {
   constructor() {

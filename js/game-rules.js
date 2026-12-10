@@ -5,7 +5,7 @@ export const CELL_COUNT = BOARD_SIZE * BOARD_SIZE;
 export const ACTION_COUNT = CELL_COUNT;
 export const BLACK = 1;
 export const WHITE = 2;
-export const GAME_ID = "zero-line-3x3-no-symmetry-cyclic-minus1-0-plus1-v1";
+export const GAME_ID = "zero-line-3x3-no-symmetry-triangle-minus1-0-plus1-0-v1";
 
 // 横・縦・斜めの判定ライン
 export const LINES = [
@@ -23,24 +23,24 @@ export const LINES = [
 export const otherPlayer = (player) => (player === BLACK ? WHITE : BLACK);
 
 export function getOwner(token) {
-  if (token >= 1 && token <= 3) return BLACK;
-  if (token >= 4 && token <= 6) return WHITE;
+  if (token >= 1 && token <= 4) return BLACK;
+  if (token >= 5 && token <= 8) return WHITE;
   return 0;
 }
 
 export function getNumber(token) {
-  if (token === 1 || token === 4) return -1;
-  if (token === 3 || token === 6) return 1;
-  if (token === 2 || token === 5) return 0;
-  return 0;
+  if (token < 1 || token > 8) return 0;
+  const phase = token <= 4 ? token - 1 : token - 5;
+  return getValue(phase);
 }
 
 export function getToken(player, phase) {
-  return player === BLACK ? phase + 1 : phase + 4;
+  return player === BLACK ? phase + 1 : phase + 5;
 }
 
+// 三角波の順番：−1 → 0 → +1 → 0 → 繰り返し
 export function getValue(phase) {
-  return [-1, 0, 1][phase];
+  return [-1, 0, 1, 0][phase];
 }
 
 export function formatNumber(value) {
@@ -170,7 +170,7 @@ export function applyAction(state, cellIndex) {
   const placedValue = getValue(phase);
 
   state.board[cellIndex] = getToken(player, phase);
-  state.nextNumber[player - 1] = (phase + 1) % 3;
+  state.nextNumber[player - 1] = (phase + 1) % 4;
   state.moveCount++;
 
   // ライン消去の有無に関係なく、次の手番は必ず相手に移す
