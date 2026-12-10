@@ -1,6 +1,6 @@
 (function main() {
   "use strict";
-  const N = 5,
+  const N = 4,
     CELLS = N * N,
     ACTIONS = CELLS,
     BLACK = 1,
@@ -9,7 +9,7 @@
   const $ = (id) => document.getElementById(id),
     cv = $("board"),
     cx = cv.getContext("2d");
-  // 5×5盤上の、横・縦・斜めの連続した3マスの組み合わせを作成する。
+  // 4×4盤上の、横・縦・斜めの連続した3マスの組み合わせを作成する。
   function createLines() {
     const lines = [];
     // 横方向
@@ -386,7 +386,7 @@
       if (fullBoard()) {
         over = true;
         winner = 0;
-        msg("引き分け：25マスが埋まり、勝利ラインがありません。");
+        msg("引き分け：16マスが埋まり、勝利ラインがありません。");
       } else {
         const sig = stateSignature(board, turn, nextDigit);
         if (seenPositions.has(sig)) {
@@ -610,7 +610,7 @@
     updateStats(0, 0, "manual", 0);
   }
   const DB_NAME =
-      "black-white-any-complete-line-zero-clear-keep-placed-stone-5x5-d4-cyclic-minus1-0-plus1-v1",
+      "black-white-any-complete-line-zero-clear-keep-placed-stone-4x4-d4-cyclic-minus1-0-plus1-v1",
     DB_VERSION = 1,
     STATE_STORE = "states",
     META_STORE = "meta";
@@ -649,8 +649,8 @@
         {
           version: 1,
           algorithm:
-            "zero-sum-tabular-d4-5x5-both-minus1-0-plus1-cycle-starter-minus1-second-plus1-zero-line-clear-keep-placed-stone-v1",
-          game: "black-white-any-complete-line-zero-clear-keep-placed-stone-5x5-cyclic-minus1-0-plus1",
+            "zero-sum-tabular-d4-4x4-both-minus1-0-plus1-cycle-starter-minus1-second-plus1-zero-line-clear-keep-placed-stone-v1",
+          game: "black-white-any-complete-line-zero-clear-keep-placed-stone-4x4-cyclic-minus1-0-plus1",
           games,
           results,
           savedAt: Date.now(),
@@ -717,9 +717,9 @@
     if (
       !meta ||
       meta.game !==
-        "black-white-any-complete-line-zero-clear-keep-placed-stone-5x5-cyclic-minus1-0-plus1" ||
+        "black-white-any-complete-line-zero-clear-keep-placed-stone-4x4-cyclic-minus1-0-plus1" ||
       meta.algorithm !==
-        "zero-sum-tabular-d4-5x5-both-minus1-0-plus1-cycle-starter-minus1-second-plus1-zero-line-clear-keep-placed-stone-v1"
+        "zero-sum-tabular-d4-4x4-both-minus1-0-plus1-cycle-starter-minus1-second-plus1-zero-line-clear-keep-placed-stone-v1"
     )
       throw new Error("このゲーム形式のデータではありません");
     games = meta.games || 0;
@@ -855,8 +855,8 @@
       const payload = {
         version: 1,
         algorithm:
-          "zero-sum-tabular-d4-5x5-both-minus1-0-plus1-cycle-starter-minus1-second-plus1-zero-line-clear-keep-placed-stone-v1",
-        game: "black-white-any-complete-line-zero-clear-keep-placed-stone-5x5-cyclic-minus1-0-plus1",
+          "zero-sum-tabular-d4-4x4-both-minus1-0-plus1-cycle-starter-minus1-second-plus1-zero-line-clear-keep-placed-stone-v1",
+        game: "black-white-any-complete-line-zero-clear-keep-placed-stone-4x4-cyclic-minus1-0-plus1",
         games,
         results,
         equivalentStateCount,
@@ -870,7 +870,7 @@
         a = document.createElement("a");
       a.href = url;
       a.download =
-        "black-white-zero-line-clear-keep-placed-stone-cyclic-minus1-0-plus1-5x5-qlearning.json";
+        "black-white-zero-line-clear-keep-placed-stone-cyclic-minus1-0-plus1-4x4-qlearning.json";
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       msg("JSONを書き出しました");
@@ -881,7 +881,7 @@
   $("reset").onclick = async () => {
     if (
       !confirm(
-        "新しい5×5黒白ゼロ和ライン消去ゲームの学習データを初期化しますか？",
+        "新しい4×4黒白ゼロ和ライン消去ゲームの学習データを初期化しますか？",
       )
     )
       return;

@@ -7,7 +7,7 @@
             content="width=device-width, initial-scale=1, viewport-fit=cover"
         />
         <meta name="theme-color" content="#ffffff" />
-        <title>ZERO LINE・5×5 Q-learning</title>
+        <title>ZERO LINE・4×4 Q-learning</title>
         <link rel="stylesheet" href="style.css" />
         <script src="script.js" defer></script>
     </head>
@@ -15,7 +15,7 @@
         <main>
             <header class="page-header">
                 <h1>ZERO LINE（黒白・ゼロ和ライン消去ゲーム）</h1>
-                <p class="subtitle">5×5盤・連続3マス判定・Q-learning AI</p>
+                <p class="subtitle">4×4盤・連続3マス判定・Q-learning AI</p>
             </header>
 
             <!-- よく使う対局操作と学習開始操作を画面上部にまとめる -->
@@ -96,7 +96,7 @@
                     class="board"
                     width="480"
                     height="480"
-                    aria-label="5×5の黒白数字ゲーム盤"
+                    aria-label="4×4の黒白数字ゲーム盤"
                 ></canvas>
                 <p id="msg" class="message" role="status" aria-live="polite">
                     黒の番です（次に置く数字：−1）。マスを選んでください。
@@ -275,7 +275,7 @@
                     保存領域を確認しています…
                 </p>
                 <p class="helper-text">
-                    この5×5ゲーム専用のIndexedDB領域に保存します。1分ごとに変更されたQ状態を自動保存します。長時間学習では、念のためJSON書き出しも利用してください。
+                    この4×4ゲーム専用のIndexedDB領域に保存します。1分ごとに変更されたQ状態を自動保存します。長時間学習では、念のためJSON書き出しも利用してください。
                 </p>
             </section>
 
@@ -291,7 +291,7 @@
                         縦・横・斜めの連続する3マスがすべて埋まり、その数字の合計が0になったラインは色に関係なく直ちに消去します。ただし、そのラインを完成させた今回の石は残し、他の石を消去します。消去されても手番は必ず相手へ移り、連続手はできません。
                     </p>
                     <p>
-                        消去後、同色3マスで合計が0以外のラインが残っていれば、その色が勝利します。25マスが埋まり勝者がいない場合、または同じ盤面・手番・次の数字の組み合わせが同一対局中に再出現した場合は引き分けです。
+                        消去後、同色3マスで合計が0以外のラインが残っていれば、その色が勝利します。16マスが埋まり勝者がいない場合、または同じ盤面・手番・次の数字の組み合わせが同一対局中に再出現した場合は引き分けです。
                     </p>
                     <p>
                         Q-learningはゼロ和方式です。終局報酬は勝ち +1、負け
