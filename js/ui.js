@@ -25,7 +25,7 @@ const learner = new QLearning();
 const storage = new LearningStorage();
 const training = new TrainingController(learner, storage);
 
-let game = createGameState(BLACK, [0, 2]);
+let game = createGameState(BLACK, [0, 1]);
 let history = [];
 let mode = "human";
 let humanColor = BLACK;
@@ -151,7 +151,7 @@ function playHumanAction(cellIndex) {
 }
 
 function newGame() {
-  game = createGameState(BLACK, [0, 2]);
+  game = createGameState(BLACK, [0, 1]);
   history = [];
   draw();
   showMessage("黒の番です（次の数字：−1）。マスを選んでください。");
@@ -213,7 +213,7 @@ async function initializeStorage() {
       learner.loadData(metadata, records);
       $("storageStatus").textContent = `${learner.stateCount.toLocaleString()}状態の学習データを読み込みました。`;
     } else {
-      $("storageStatus").textContent = "新しい3×3・三角波の数字順・圧縮なしの保存領域を使用します。10秒ごとに自動保存します。";
+      $("storageStatus").textContent = "新しい3×3・先手−1／後手0・三角波の保存領域を使用します。1秒ごとに自動保存します。";
     }
   } catch (error) {
     $("storageStatus").textContent = "自動保存を利用できません。JSON書き出しでバックアップしてください。";
@@ -235,7 +235,7 @@ $("trainMode").addEventListener("change", () => {
   $("episodes").disabled = !episodeMode || training.running;
   $("modeHint").textContent = episodeMode
     ? "指定した対局数に達すると終了します。"
-    : "停止ボタンを押すまで学習を続けます。10秒ごとに自動保存します。";
+    : "停止ボタンを押すまで学習を続けます。1秒ごとに自動保存します。";
   if (!episodeMode) $("prog").removeAttribute("value");
   else $("prog").value = 0;
 });

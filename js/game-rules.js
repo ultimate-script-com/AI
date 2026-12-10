@@ -5,22 +5,17 @@ export const CELL_COUNT = BOARD_SIZE * BOARD_SIZE;
 export const ACTION_COUNT = CELL_COUNT;
 export const BLACK = 1;
 export const WHITE = 2;
-export const GAME_ID = "zero-line-3x3-no-symmetry-triangle-minus1-0-plus1-0-v1";
+export const GAME_ID = "zero-line-3x3-no-symmetry-triangle-start-minus1-zero-v2";
 
 // 横・縦・斜めの判定ライン
 export const LINES = [
-  [0, 1, 2],
-  [3, 4, 5],
-  [6, 7, 8],
-  [0, 3, 6],
-  [1, 4, 7],
-  [2, 5, 8],
-  [0, 4, 8],
-  [2, 4, 6],
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6]
 ];
 
 // プレイヤーと駒の情報
-export const otherPlayer = (player) => (player === BLACK ? WHITE : BLACK);
+export const otherPlayer = player => player === BLACK ? WHITE : BLACK;
 
 export function getOwner(token) {
   if (token >= 1 && token <= 4) return BLACK;
@@ -116,11 +111,12 @@ export function resolveLines(board, placedCell) {
     sum: winningSum,
     winningLine,
     clearedCount: cellsToClear.size,
-    keptPlacedStone: zeroSumLines.some((line) => line.includes(placedCell)),
+    keptPlacedStone: zeroSumLines.some(line => line.includes(placedCell))
   };
 }
 
-export function createGameState(startingPlayer = BLACK, nextNumbers = [0, 2]) {
+export function createGameState(startingPlayer = BLACK, nextNumbers = null) {
+  const initialNumbers = nextNumbers ?? (startingPlayer === BLACK ? [0, 1] : [1, 0]);
   const state = {
     board: new Uint8Array(CELL_COUNT),
     turn: startingPlayer,
@@ -128,12 +124,10 @@ export function createGameState(startingPlayer = BLACK, nextNumbers = [0, 2]) {
     moveCount: 0,
     finished: false,
     winner: 0,
-    nextNumber: nextNumbers.slice(),
-    seenStates: new Set(),
+    nextNumber: initialNumbers.slice(),
+    seenStates: new Set()
   };
-  state.seenStates.add(
-    createStateKey(state.board, state.turn, state.nextNumber),
-  );
+  state.seenStates.add(createStateKey(state.board, state.turn, state.nextNumber));
   return state;
 }
 
@@ -146,24 +140,18 @@ export function cloneGameState(state) {
     finished: state.finished,
     winner: state.winner,
     nextNumber: state.nextNumber.slice(),
-    seenStates: new Set(state.seenStates),
+    seenStates: new Set(state.seenStates)
   };
 }
 
 // 1手を適用し、数字の更新・手番交代・ライン消去・勝敗判定を行う
 export function applyAction(state, cellIndex) {
   if (state.finished) return { ok: false, reason: "対局は終了しています。" };
-  if (
-    !Number.isInteger(cellIndex) ||
-    cellIndex < 0 ||
-    cellIndex >= CELL_COUNT
-  ) {
+  if (!Number.isInteger(cellIndex) || cellIndex < 0 || cellIndex >= CELL_COUNT) {
     return { ok: false, reason: "マスの指定が正しくありません。" };
   }
-  if (state.board[cellIndex] !== 0)
-    return { ok: false, reason: "そのマスは既に埋まっています。" };
-  if (state.lastMover === state.turn)
-    return { ok: false, reason: "連続して打つことはできません。" };
+  if (state.board[cellIndex] !== 0) return { ok: false, reason: "そのマスは既に埋まっています。" };
+  if (state.lastMover === state.turn) return { ok: false, reason: "連続して打つことはできません。" };
 
   const player = state.turn;
   const phase = state.nextNumber[player - 1];
@@ -203,18 +191,12 @@ export function applyAction(state, cellIndex) {
     ...lineResult,
     finished: state.finished,
     gameWinner: state.winner,
-    draw: state.finished && state.winner === 0,
+    draw: state.finished && state.winner === 0
   };
 }
 
 export function formatDuration(seconds) {
   if (seconds < 60) return seconds.toFixed(1) + "秒";
-  if (seconds < 3600)
-    return Math.floor(seconds / 60) + "分" + Math.floor(seconds % 60) + "秒";
-  return (
-    Math.floor(seconds / 3600) +
-    "時間" +
-    Math.floor((seconds % 3600) / 60) +
-    "分"
-  );
+  if (seconds < 3600) return Math.floor(seconds / 60) + "分" + Math.floor(seconds % 60) + "秒";
+  return Math.floor(seconds / 3600) + "時間" + Math.floor(seconds % 3600 / 60) + "分";
 }

@@ -1,295 +1,153 @@
 <!doctype html>
 <html lang="ja">
-    <head>
-        <meta charset="utf-8" />
-        <meta
-            name="viewport"
-            content="width=device-width, initial-scale=1, viewport-fit=cover"
-        />
-        <meta name="theme-color" content="#ffffff" />
-        <title>ZERO LINE 3×3 Q-learning</title>
-        <link rel="stylesheet" href="style.css" />
-        <script type="module" src="js/main.js"></script>
-    </head>
-    <body>
-        <main>
-            <header>
-                <h1>ZERO LINE</h1>
-                <p>3×3・黒白・ゼロ和ライン消去ゲーム</p>
-            </header>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>ZERO LINE 3×3 Q-learning</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>ZERO LINE</h1>
+      <p>3×3・黒白・ゼロ和ライン消去ゲーム</p>
+    </header>
 
-            <section class="panel" aria-label="ゲーム操作">
-                <div class="status-line">
-                    <strong id="turn">黒の番</strong>
-                    <span id="mode">人間 vs AI</span>
-                </div>
-                <div class="button-grid">
-                    <button id="new" type="button">新しい対局</button>
-                    <button id="undo" class="secondary" type="button">
-                        1手戻す
-                    </button>
-                    <button id="modeBtn" class="secondary" type="button">
-                        AI同士に切替
-                    </button>
-                </div>
-                <label class="inline-control" for="humanColor">
-                    あなたの色
-                    <select id="humanColor">
-                        <option value="1">黒</option>
-                        <option value="2">白</option>
-                    </select>
-                </label>
+    <section class="panel" aria-label="ゲーム操作">
+      <div class="status-line">
+        <strong id="turn">黒の番</strong>
+        <span id="mode">人間 vs AI</span>
+      </div>
+      <div class="button-grid">
+        <button id="new" type="button">新しい対局</button>
+        <button id="undo" class="secondary" type="button">1手戻す</button>
+        <button id="modeBtn" class="secondary" type="button">AI同士に切替</button>
+      </div>
+      <label class="inline-control" for="humanColor">
+        あなたの色
+        <select id="humanColor">
+          <option value="1">黒</option>
+          <option value="2">白</option>
+        </select>
+      </label>
 
-                <h2>学習操作</h2>
-                <div class="settings-grid">
-                    <label for="trainMode"
-                        >学習モード
-                        <select id="trainMode">
-                            <option value="manual" selected>
-                                手動停止まで連続
-                            </option>
-                            <option value="episodes">対局数を指定</option>
-                        </select>
-                    </label>
-                    <label for="episodes"
-                        >対局数
-                        <input
-                            id="episodes"
-                            type="number"
-                            min="1"
-                            max="100000000"
-                            step="1000"
-                            value="1000000"
-                            inputmode="numeric"
-                        />
-                    </label>
-                </div>
-                <p id="modeHint" class="hint">
-                    停止ボタンを押すまで学習を続けます。
-                </p>
-                <div class="button-grid training-buttons">
-                    <button id="train" type="button" disabled>学習開始</button>
-                    <button id="stop" class="secondary" type="button" disabled>
-                        停止
-                    </button>
-                </div>
-            </section>
+      <h2>学習操作</h2>
+      <div class="settings-grid">
+        <label for="trainMode">学習モード
+          <select id="trainMode">
+            <option value="manual" selected>手動停止まで連続</option>
+            <option value="episodes">対局数を指定</option>
+          </select>
+        </label>
+        <label for="episodes">対局数
+          <input id="episodes" type="number" min="1" max="100000000" step="1000" value="1000000" inputmode="numeric">
+        </label>
+      </div>
+      <p id="modeHint" class="hint">停止ボタンを押すまで学習を続けます。</p>
+      <div class="button-grid training-buttons">
+        <button id="train" type="button" disabled>学習開始</button>
+        <button id="stop" class="secondary" type="button" disabled>停止</button>
+      </div>
+    </section>
 
-            <section class="panel board-panel" aria-label="ゲーム盤">
-                <p id="msg" class="message" role="status" aria-live="polite">
-                    黒の番です（次の数字：−1）。マスを選んでください。
-                </p>
-                <div
-                    id="board"
-                    class="board"
-                    role="group"
-                    aria-label="3×3ゲーム盤"
-                >
-                    <button
-                        class="cell"
-                        data-cell="0"
-                        type="button"
-                        aria-label="左上のマス"
-                    ></button>
-                    <button
-                        class="cell"
-                        data-cell="1"
-                        type="button"
-                        aria-label="上中央のマス"
-                    ></button>
-                    <button
-                        class="cell"
-                        data-cell="2"
-                        type="button"
-                        aria-label="右上のマス"
-                    ></button>
-                    <button
-                        class="cell"
-                        data-cell="3"
-                        type="button"
-                        aria-label="左中央のマス"
-                    ></button>
-                    <button
-                        class="cell"
-                        data-cell="4"
-                        type="button"
-                        aria-label="中央のマス"
-                    ></button>
-                    <button
-                        class="cell"
-                        data-cell="5"
-                        type="button"
-                        aria-label="右中央のマス"
-                    ></button>
-                    <button
-                        class="cell"
-                        data-cell="6"
-                        type="button"
-                        aria-label="左下のマス"
-                    ></button>
-                    <button
-                        class="cell"
-                        data-cell="7"
-                        type="button"
-                        aria-label="下中央のマス"
-                    ></button>
-                    <button
-                        class="cell"
-                        data-cell="8"
-                        type="button"
-                        aria-label="右下のマス"
-                    ></button>
-                </div>
-                <div class="piece-counts">
-                    <span>黒 <b id="blackCount">0</b></span>
-                    <span>白 <b id="whiteCount">0</b></span>
-                    <span>手数 <b id="moveCount">0</b></span>
-                </div>
-                <div class="preview-grid">
-                    <div class="preview active" id="currentPreviewCard">
-                        <span>今の手番</span>
-                        <div class="preview-content">
-                            <span id="currentPreviewStone" class="stone black"
-                                >−1</span
-                            >
-                            <div>
-                                <b id="currentPreviewPlayer">黒</b
-                                ><small id="currentPreviewRole">あなた</small>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="preview" id="opponentPreviewCard">
-                        <span>次の手番</span>
-                        <div class="preview-content">
-                            <span id="opponentPreviewStone" class="stone white"
-                                >+1</span
-                            >
-                            <div>
-                                <b id="opponentPreviewPlayer">白</b
-                                ><small id="opponentPreviewRole">AI</small>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
+    <section class="panel board-panel" aria-label="ゲーム盤">
+      <p id="msg" class="message" role="status" aria-live="polite">黒の番です（次の数字：−1）。マスを選んでください。</p>
+      <div id="board" class="board" role="group" aria-label="3×3ゲーム盤">
+        <button class="cell" data-cell="0" type="button" aria-label="左上のマス"></button>
+        <button class="cell" data-cell="1" type="button" aria-label="上中央のマス"></button>
+        <button class="cell" data-cell="2" type="button" aria-label="右上のマス"></button>
+        <button class="cell" data-cell="3" type="button" aria-label="左中央のマス"></button>
+        <button class="cell" data-cell="4" type="button" aria-label="中央のマス"></button>
+        <button class="cell" data-cell="5" type="button" aria-label="右中央のマス"></button>
+        <button class="cell" data-cell="6" type="button" aria-label="左下のマス"></button>
+        <button class="cell" data-cell="7" type="button" aria-label="下中央のマス"></button>
+        <button class="cell" data-cell="8" type="button" aria-label="右下のマス"></button>
+      </div>
+      <div class="piece-counts">
+        <span>黒 <b id="blackCount">0</b></span>
+        <span>白 <b id="whiteCount">0</b></span>
+        <span>手数 <b id="moveCount">0</b></span>
+      </div>
+      <div class="preview-grid">
+        <div class="preview active" id="currentPreviewCard">
+          <span>今の手番</span>
+          <div class="preview-content">
+            <span id="currentPreviewStone" class="stone black">−1</span>
+            <div><b id="currentPreviewPlayer">黒</b><small id="currentPreviewRole">あなた</small></div>
+          </div>
+        </div>
+        <div class="preview" id="opponentPreviewCard">
+          <span>次の手番</span>
+          <div class="preview-content">
+            <span id="opponentPreviewStone" class="stone white">+1</span>
+            <div><b id="opponentPreviewPlayer">白</b><small id="opponentPreviewRole">AI</small></div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-            <section class="panel" aria-label="学習状況">
-                <h2>学習状況</h2>
-                <progress id="prog" value="0" max="100"></progress>
-                <div class="progress-line">
-                    <span id="done">0局</span>
-                    <span id="speed">0局/秒</span>
-                    <span id="elapsed">0秒</span>
-                </div>
+    <section class="panel" aria-label="学習状況">
+      <h2>学習状況</h2>
+      <progress id="prog" value="0" max="100"></progress>
+      <div class="progress-line">
+        <span id="done">0局</span>
+        <span id="speed">0局/秒</span>
+        <span id="elapsed">0秒</span>
+      </div>
 
-                <h3>直近100局</h3>
-                <div class="stats three">
-                    <div><b id="blackRate">—</b><span>黒の勝率</span></div>
-                    <div><b id="whiteRate">—</b><span>白の勝率</span></div>
-                    <div><b id="drawRate">—</b><span>引分率</span></div>
-                </div>
+      <h3>直近100局</h3>
+      <div class="stats three">
+        <div><b id="blackRate">—</b><span>黒の勝率</span></div>
+        <div><b id="whiteRate">—</b><span>白の勝率</span></div>
+        <div><b id="drawRate">—</b><span>引分率</span></div>
+      </div>
 
-                <h3>Q-learningデータ</h3>
-                <div class="stats">
-                    <div><b id="games">0</b><span>累計対局数</span></div>
-                    <div><b id="states">0</b><span>Q状態数</span></div>
-                    <div>
-                        <b id="qMemory">0 MiB</b><span>Q値配列の概算</span>
-                    </div>
-                    <div>
-                        <b id="stateVisits">0</b><span>累計状態訪問</span>
-                    </div>
-                </div>
+      <h3>Q-learningデータ</h3>
+      <div class="stats">
+        <div><b id="games">0</b><span>累計対局数</span></div>
+        <div><b id="states">0</b><span>Q状態数</span></div>
+        <div><b id="qMemory">0 MiB</b><span>Q値配列の概算</span></div>
+        <div><b id="stateVisits">0</b><span>累計状態訪問</span></div>
+      </div>
 
-                <h3>学習パラメータ</h3>
-                <div class="settings-grid parameters">
-                    <label for="alpha"
-                        >α（学習率）
-                        <input
-                            id="alpha"
-                            type="number"
-                            min="0"
-                            max="1"
-                            step=".01"
-                            value=".15"
-                            inputmode="decimal"
-                        />
-                    </label>
-                    <label for="epsilon"
-                        >ε（探索率）
-                        <input
-                            id="epsilon"
-                            type="number"
-                            min="0"
-                            max="1"
-                            step=".01"
-                            value=".20"
-                            inputmode="decimal"
-                        />
-                    </label>
-                    <label for="gamma"
-                        >γ（割引率）
-                        <input
-                            id="gamma"
-                            type="number"
-                            min="0"
-                            max="1"
-                            step=".01"
-                            value=".95"
-                            inputmode="decimal"
-                        />
-                    </label>
-                </div>
-            </section>
+      <h3>学習パラメータ</h3>
+      <div class="settings-grid parameters">
+        <label for="alpha">α（学習率）
+          <input id="alpha" type="number" min="0" max="1" step=".01" value=".15" inputmode="decimal">
+        </label>
+        <label for="epsilon">ε（探索率）
+          <input id="epsilon" type="number" min="0" max="1" step=".01" value=".20" inputmode="decimal">
+        </label>
+        <label for="gamma">γ（割引率）
+          <input id="gamma" type="number" min="0" max="1" step=".01" value=".95" inputmode="decimal">
+        </label>
+      </div>
+    </section>
 
-            <section class="panel" aria-label="学習データの保存">
-                <h2>学習データ</h2>
-                <div class="button-grid">
-                    <button id="save" class="secondary" type="button">
-                        今すぐ保存
-                    </button>
-                    <button id="load" class="secondary" type="button">
-                        読み込み
-                    </button>
-                    <button id="export" class="secondary" type="button">
-                        JSON書き出し
-                    </button>
-                    <button id="reset" class="danger" type="button">
-                        初期化
-                    </button>
-                </div>
-                <p id="storageStatus" class="hint" aria-live="polite">
-                    保存領域を確認しています…
-                </p>
-                <p class="hint">
-                    学習データはこのブラウザ内に保存されます。10秒ごとに自動保存します。長時間学習ではJSONも書き出してください。
-                </p>
-            </section>
+    <section class="panel" aria-label="学習データの保存">
+      <h2>学習データ</h2>
+      <div class="button-grid">
+        <button id="save" class="secondary" type="button">今すぐ保存</button>
+        <button id="load" class="secondary" type="button">読み込み</button>
+        <button id="export" class="secondary" type="button">JSON書き出し</button>
+        <button id="reset" class="danger" type="button">初期化</button>
+      </div>
+      <p id="storageStatus" class="hint" aria-live="polite">保存領域を確認しています…</p>
+      <p class="hint">学習データはこのブラウザ内に保存されます。1秒ごとに自動保存します。長時間学習ではJSONも書き出してください。</p>
+    </section>
 
-            <details class="panel">
-                <summary>ルール・学習方式</summary>
-                <div class="rules">
-                    <p>
-                        黒と白は交互に空いているマスへ置きます。数字は各プレイヤーごとに
-                        −1 → 0 → +1 → 0 → −1 → …
-                        の三角波で循環します。各対局では先手が−1、後手が+1から始めるため、後手は
-                        +1 → 0 → −1 → 0 → +1 → … の順になります。
-                    </p>
-                    <p>
-                        横・縦・斜めの3マスがすべて埋まり、数字の合計が0になったラインは色に関係なく消去します。ただし、今回置いた石は残します。消去後も手番は必ず相手へ移ります。
-                    </p>
-                    <p>
-                        ゼロ和ラインを消去した後、同色3マスで合計が0以外のラインが残っていれば、その色が勝利します。盤面が埋まる、または同じ盤面・手番・次の数字が再出現した場合は引き分けです。
-                    </p>
-                    <p>
-                        Q-learningはゼロ和方式です。勝利 +1、敗北 −1、引き分け
-                        0。次状態は相手の手番なので、更新時に次状態の最大Q値へマイナスを付けます。
-                    </p>
-                    <p>
-                        Q状態は盤面・手番・黒白それぞれの次の数字で識別します。回転・反転によるQ状態の圧縮は行いません。Q状態数に固定上限はありません。
-                    </p>
-                </div>
-            </details>
-        </main>
-    </body>
+    <details class="panel">
+      <summary>ルール・学習方式</summary>
+      <div class="rules">
+        <p>黒と白は交互に空いているマスへ置きます。数字は各プレイヤーごとに −1 → 0 → +1 → 0 → −1 → … の三角波で循環します。各対局では先手が−1、後手が0から始めます。学習では黒・白の先手を交互にし、どちらの色が先手でも先手−1、後手0になるように開始段階を設定します。</p>
+        <p>横・縦・斜めの3マスがすべて埋まり、数字の合計が0になったラインは色に関係なく消去します。ただし、今回置いた石は残します。消去後も手番は必ず相手へ移ります。</p>
+        <p>ゼロ和ラインを消去した後、同色3マスで合計が0以外のラインが残っていれば、その色が勝利します。盤面が埋まる、または同じ盤面・手番・次の数字が再出現した場合は引き分けです。</p>
+        <p>Q-learningはゼロ和方式です。勝利 +1、敗北 −1、引き分け 0。次状態は相手の手番なので、更新時に次状態の最大Q値へマイナスを付けます。</p>
+        <p>Q状態は盤面・手番・黒白それぞれの次の数字で識別します。回転・反転によるQ状態の圧縮は行いません。Q状態数に固定上限はありません。</p>
+      </div>
+    </details>
+  </main>
+</body>
 </html>

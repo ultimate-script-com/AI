@@ -31,7 +31,7 @@ export class TrainingController {
     let lastDisplay = startTime;
     // 画面が固まりにくいよう、1回の処理単位を小さくする。
     const CHUNK_SIZE = 100;
-    const AUTOSAVE_INTERVAL_MS = 10_000;
+    const AUTOSAVE_INTERVAL_MS = 1_000;
 
     try {
       while (this.running && (mode === "manual" || completed < target)) {

@@ -3,11 +3,12 @@
 import {
   BLACK,
   WHITE,
+  GAME_ID,
   ACTION_COUNT,
   createGameState,
   createStateKey,
   getLegalActions,
-  applyAction,
+  applyAction
 } from "./game-rules.js";
 
 export class QLearning {
@@ -63,9 +64,9 @@ export class QLearning {
 
   // 1局の自己対局を実行し、終了後にQ値を逆方向へ更新する。
   trainOne(epsilon, alpha, gamma) {
-    // 先手を対局ごとに交代し、先手−1・後手+1から開始し、それぞれ −1 → 0 → +1 → 0 の順で繰り返す。
+    // 先手を対局ごとに交代する。各対局の先手は−1、後手は0から三角波で開始する。
     const startingPlayer = this.games % 2 === 0 ? BLACK : WHITE;
-    const startingNumbers = startingPlayer === BLACK ? [0, 2] : [2, 0];
+    const startingNumbers = startingPlayer === BLACK ? [0, 1] : [1, 0];
     const game = createGameState(startingPlayer, startingNumbers);
     const trajectory = [];
 
@@ -81,7 +82,7 @@ export class QLearning {
         key,
         action,
         player: game.turn,
-        boardBeforeAction: game.board.slice(),
+        boardBeforeAction: game.board.slice()
       });
 
       const result = applyAction(game, action);
@@ -102,11 +103,9 @@ export class QLearning {
         if (nextValues) {
           let maximumNextValue = -Infinity;
           for (const action of getLegalActions(nextStep.boardBeforeAction)) {
-            if (nextValues[action] > maximumNextValue)
-              maximumNextValue = nextValues[action];
+            if (nextValues[action] > maximumNextValue) maximumNextValue = nextValues[action];
           }
-          if (maximumNextValue !== -Infinity)
-            target = -gamma * maximumNextValue;
+          if (maximumNextValue !== -Infinity) target = -gamma * maximumNextValue;
         }
       }
 
@@ -118,9 +117,7 @@ export class QLearning {
     }
 
     this.games++;
-    this.recentResults.push(
-      game.winner === BLACK ? 1 : game.winner === WHITE ? 0 : -1,
-    );
+    this.recentResults.push(game.winner === BLACK ? 1 : game.winner === WHITE ? 0 : -1);
     if (this.recentResults.length > 100) this.recentResults.shift();
 
     return game.winner;
@@ -128,32 +125,28 @@ export class QLearning {
 
   getRecentStats() {
     const total = this.recentResults.length;
-    const blackWins = this.recentResults.filter(
-      (result) => result === 1,
-    ).length;
-    const whiteWins = this.recentResults.filter(
-      (result) => result === 0,
-    ).length;
-    const draws = this.recentResults.filter((result) => result === -1).length;
+    const blackWins = this.recentResults.filter(result => result === 1).length;
+    const whiteWins = this.recentResults.filter(result => result === 0).length;
+    const draws = this.recentResults.filter(result => result === -1).length;
     return {
       total,
       blackWins,
       whiteWins,
       draws,
-      blackRate: total ? (blackWins / total) * 100 : 0,
-      whiteRate: total ? (whiteWins / total) * 100 : 0,
-      drawRate: total ? (draws / total) * 100 : 0,
+      blackRate: total ? blackWins / total * 100 : 0,
+      whiteRate: total ? whiteWins / total * 100 : 0,
+      drawRate: total ? draws / total * 100 : 0
     };
   }
 
   getMetadata() {
     return {
-      version: 1,
-      game: "zero-line-3x3-no-symmetry-triangle-minus1-0-plus1-0",
+      version: 2,
+      game: GAME_ID,
       games: this.games,
       recentResults: this.recentResults.slice(),
       totalStateVisits: this.totalStateVisits,
-      savedAt: Date.now(),
+      savedAt: Date.now()
     };
   }
 
@@ -161,16 +154,11 @@ export class QLearning {
     this.qTable.clear();
     this.dirtyStates.clear();
     for (const [key, values] of records) {
-      this.qTable.set(
-        key,
-        values instanceof Float32Array ? values : Float32Array.from(values),
-      );
+      this.qTable.set(key, values instanceof Float32Array ? values : Float32Array.from(values));
     }
 
     this.games = metadata?.games || 0;
-    this.recentResults = Array.isArray(metadata?.recentResults)
-      ? metadata.recentResults.slice(-100)
-      : [];
+    this.recentResults = Array.isArray(metadata?.recentResults) ? metadata.recentResults.slice(-100) : [];
     this.totalStateVisits = metadata?.totalStateVisits || 0;
   }
 
@@ -189,7 +177,7 @@ export class QLearning {
   toJSON() {
     return {
       ...this.getMetadata(),
-      q: [...this.qTable].map(([key, values]) => [key, Array.from(values)]),
+      q: [...this.qTable].map(([key, values]) => [key, Array.from(values)])
     };
   }
 }
