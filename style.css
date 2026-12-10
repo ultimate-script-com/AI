@@ -1,4 +1,4 @@
-/* 全体の基本設定 */
+/* 基本レイアウト */
 * {
     box-sizing: border-box;
 }
@@ -11,148 +11,103 @@
         BlinkMacSystemFont,
         "Segoe UI",
         sans-serif;
-    color: #1f2933;
-    background: #ffffff;
+    color: #202124;
+    background: #fff;
     font-size: 16px;
-    line-height: 1.5;
+    line-height: 1.45;
 }
 
 body {
     margin: 0;
     min-width: 280px;
-    background: #ffffff;
 }
-
 main {
     width: 100%;
-    max-width: 720px;
+    max-width: 620px;
     margin: 0 auto;
-    padding: 12px;
+    padding: 10px;
 }
-
-.page-header {
-    margin: 0 0 12px;
+header {
+    margin: 0 0 10px;
 }
-
 h1 {
     margin: 0;
-    font-size: clamp(1.35rem, 4.5vw, 1.75rem);
-    line-height: 1.25;
+    font-size: 1.5rem;
+    line-height: 1.2;
 }
-
-.subtitle {
-    margin: 4px 0 0;
-    color: #52606d;
-    font-size: 1rem;
-}
-
-h2 {
-    margin: 0 0 12px;
-    font-size: 1.2rem;
-    line-height: 1.3;
-}
-
-h3 {
-    margin: 18px 0 8px;
-    font-size: 1.05rem;
-    line-height: 1.35;
-}
-
-.card {
-    margin: 0 0 12px;
-    padding: 12px;
-    border: 1px solid #d8dee5;
-    border-radius: 10px;
-    background: #ffffff;
-}
-
-/* 上部の主要操作 */
-.status-row,
-.control-row,
-.progress-info {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.status-row {
-    justify-content: space-between;
-    margin-bottom: 12px;
-    font-size: 1.1rem;
-}
-
-.turn-label {
-    font-size: 1.2rem;
-}
-
-.mode-label,
-.helper-text {
-    color: #52606d;
-}
-
-.mode-label {
+header p {
+    margin: 3px 0 0;
+    color: #555;
     font-size: 0.95rem;
 }
-
-.section-label {
-    margin: 10px 0 7px;
-    font-size: 1rem;
-    font-weight: 700;
+h2 {
+    margin: 0 0 10px;
+    font-size: 1.15rem;
 }
-
-.game-actions,
-.training-actions,
-.storage-actions {
+h3 {
+    margin: 16px 0 8px;
+    font-size: 1rem;
+}
+.panel {
+    margin: 0 0 10px;
+    padding: 12px;
+    border: 1px solid #d7d7d7;
+    background: #fff;
+}
+.status-line,
+.progress-line,
+.piece-counts {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.status-line {
+    margin-bottom: 10px;
+    font-size: 1.05rem;
+}
+#mode {
+    color: #555;
+}
+.button-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    gap: 7px;
 }
-
-.mode-button {
-    grid-column: 1 / -1;
-}
-
 button,
 input,
 select {
-    max-width: 100%;
     font: inherit;
 }
-
 button {
     min-width: 0;
-    min-height: 48px;
-    padding: 10px 12px;
+    min-height: 46px;
+    padding: 9px 10px;
     border: 1px solid #14532d;
-    border-radius: 7px;
+    border-radius: 5px;
     background: #166534;
-    color: #ffffff;
-    font-weight: 700;
-    line-height: 1.25;
+    color: #fff;
+    font-weight: 650;
     cursor: pointer;
     touch-action: manipulation;
 }
-
 button.secondary {
-    border-color: #aab4bf;
-    background: #f3f5f7;
-    color: #1f2933;
+    border-color: #aaa;
+    background: #f2f2f2;
+    color: #202124;
 }
-
 button.danger {
-    border-color: #b42318;
-    background: #fff5f4;
-    color: #b42318;
+    border-color: #b3261e;
+    background: #fff;
+    color: #b3261e;
 }
-
 button:disabled,
 input:disabled,
 select:disabled {
-    opacity: 0.55;
+    opacity: 0.5;
     cursor: not-allowed;
 }
-
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
@@ -160,365 +115,227 @@ summary:focus-visible {
     outline: 3px solid #2563eb;
     outline-offset: 2px;
 }
-
-label {
+.inline-control {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 7px;
-    min-width: 0;
-    font-size: 1rem;
+    gap: 8px;
+    margin-top: 10px;
     font-weight: 600;
 }
-
-input,
-select {
-    min-height: 44px;
-    padding: 8px 10px;
-    border: 1px solid #aab4bf;
-    border-radius: 7px;
-    background: #ffffff;
-    color: #1f2933;
-}
-
-.player-setting {
-    margin-top: 10px;
-}
-
-.player-setting select {
-    min-width: 90px;
-}
-
-.helper-text {
-    margin: 8px 0 0;
-    font-size: 0.9rem;
-    line-height: 1.45;
-}
-
-.learning-label {
-    margin-top: 16px;
-}
-
-.training-settings,
-.parameter-settings {
+.settings-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 9px;
 }
-
-.training-settings label,
-.parameter-settings label {
+.settings-grid label {
     display: flex;
     flex-direction: column;
-    align-items: stretch;
     gap: 5px;
+    min-width: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
 }
-
-.training-settings select,
-.training-settings input,
-.parameter-settings input {
+input,
+select {
     width: 100%;
+    min-width: 0;
+    min-height: 43px;
+    padding: 7px 9px;
+    border: 1px solid #aaa;
+    border-radius: 5px;
+    background: #fff;
+    color: #202124;
 }
-
-.mode-hint {
-    min-height: 1.4em;
+.hint {
+    margin: 7px 0 0;
+    color: #555;
+    font-size: 0.9rem;
 }
-
-.training-actions {
-    margin-top: 10px;
+.training-buttons {
+    margin-top: 8px;
 }
-
-#train {
-    min-height: 52px;
-    font-size: 1.08rem;
-}
-
-#stop {
-    min-height: 52px;
-}
-
-/* 盤面と対局中の情報 */
-.board-card {
-    text-align: center;
-}
-
-.board {
-    display: block;
-    width: 100%;
-    max-width: 480px;
-    height: auto;
-    aspect-ratio: 1 / 1;
-    margin: 0 auto;
-    border: 1px solid #8b7355;
-    border-radius: 4px;
-    touch-action: manipulation;
-}
-
 .message {
     min-height: 1.5em;
-    margin: 12px 0 8px;
-    font-size: 1rem;
-    font-weight: 700;
-    line-height: 1.45;
-    overflow-wrap: anywhere;
+    margin: 0 0 10px;
+    font-weight: 650;
 }
 
-.piece-counts {
+/* 盤面 */
+.board {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    width: min(100%, 390px);
+    margin: 0 auto;
+}
+.cell {
     display: flex;
+    align-items: center;
     justify-content: center;
-    flex-wrap: wrap;
-    gap: 8px 18px;
-    margin: 8px 0 12px;
-    font-size: 1rem;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 1px solid #777;
+    border-radius: 4px;
+    background: #f3f3f3;
+    color: #202124;
+    font-size: clamp(1.7rem, 9vw, 3rem);
+    font-weight: 750;
+    line-height: 1;
 }
-
-.next-preview-grid {
+.cell.black {
+    background: #202124;
+    color: #fff;
+    border-color: #202124;
+}
+.cell.white {
+    background: #fff;
+    color: #202124;
+    border: 2px solid #555;
+}
+.cell:disabled {
+    opacity: 1;
+    cursor: default;
+}
+.piece-counts {
+    width: min(100%, 390px);
+    margin: 9px auto 0;
+    color: #444;
+    font-size: 0.95rem;
+}
+.preview-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
-    margin-top: 12px;
-    text-align: left;
+    width: min(100%, 390px);
+    margin: 12px auto 0;
 }
-
-.next-preview-card {
-    min-width: 0;
-    padding: 10px;
-    border: 1px solid #c7cfd8;
-    border-radius: 8px;
-    background: #ffffff;
+.preview {
+    padding: 8px;
+    border: 1px solid #ccc;
 }
-
-.next-preview-card.active {
+.preview.active {
     border: 2px solid #166534;
-    padding: 9px;
 }
-
-.next-preview-title {
-    margin-bottom: 7px;
-    font-size: 0.95rem;
-    font-weight: 750;
-    line-height: 1.3;
+.preview > span {
+    display: block;
+    color: #555;
+    font-size: 0.85rem;
 }
-
-.next-preview-content {
+.preview-content {
     display: flex;
     align-items: center;
     gap: 9px;
-    min-width: 0;
+    margin-top: 6px;
 }
-
-.next-stone {
-    display: flex;
-    flex: 0 0 52px;
+.stone {
+    display: inline-flex;
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
     align-items: center;
     justify-content: center;
-    width: 52px;
-    height: 52px;
-    border: 2px solid #202020;
     border-radius: 50%;
-    font-size: 1.45rem;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-}
-
-.next-stone.black {
-    background: #202020;
-    color: #ffffff;
-}
-
-.next-stone.white {
-    border-color: #707780;
-    background: #ffffff;
-    color: #1f2933;
-}
-
-.preview-text {
-    min-width: 0;
-    overflow-wrap: anywhere;
-}
-
-.next-player {
-    font-size: 1rem;
+    font-size: 1.05rem;
     font-weight: 750;
-    line-height: 1.3;
+}
+.stone.black {
+    background: #202124;
+    color: #fff;
+}
+.stone.white {
+    border: 2px solid #555;
+    background: #fff;
+    color: #202124;
+}
+.preview-content b,
+.preview-content small {
+    display: block;
+}
+.preview-content small {
+    margin-top: 2px;
+    color: #555;
+    font-size: 0.85rem;
 }
 
-.next-role {
-    margin-top: 3px;
-    color: #52606d;
-    font-size: 0.9rem;
-    line-height: 1.3;
-}
-
-.preview-note {
-    text-align: left;
-}
-
-.legend {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 8px 16px;
-    margin-top: 10px;
-    font-size: 0.95rem;
-}
-
-.dot {
-    display: inline-block;
-    width: 15px;
-    height: 15px;
-    margin-right: 5px;
-    border: 1px solid #737b84;
-    border-radius: 50%;
-    vertical-align: -2px;
-}
-
-.legend-black {
-    background: #222222;
-}
-
-.legend-white {
-    background: #ffffff;
-}
-
-/* 学習状況と統計 */
+/* 学習情報 */
 progress {
     display: block;
     width: 100%;
-    height: 14px;
-    margin: 8px 0;
-    accent-color: #166534;
+    height: 12px;
 }
-
-.progress-info {
-    justify-content: space-between;
-    color: #52606d;
-    font-size: 0.95rem;
-    font-variant-numeric: tabular-nums;
+.progress-line {
+    margin-top: 6px;
+    color: #444;
+    font-size: 0.9rem;
 }
-
 .stats {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    gap: 7px;
 }
-
-.stat {
-    min-width: 0;
-    padding: 10px;
-    border: 1px solid #d8dee5;
-    border-radius: 7px;
-    text-align: center;
-}
-
-.stat b {
-    display: block;
-    font-size: 1.15rem;
-    line-height: 1.3;
-    font-variant-numeric: tabular-nums;
-    overflow-wrap: anywhere;
-}
-
-.stat span {
-    display: block;
-    margin-top: 3px;
-    color: #52606d;
-    font-size: 0.9rem;
-    line-height: 1.3;
-}
-
-.parameter-settings {
+.stats.three {
     grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-
-/* 保存機能とルール説明 */
-.storage-actions {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+.stats > div {
+    min-width: 0;
+    padding: 8px 5px;
+    background: #f4f4f4;
+    text-align: center;
 }
-
-.rules-card summary {
-    min-height: 44px;
-    display: flex;
-    align-items: center;
-    font-size: 1.05rem;
-    font-weight: 750;
+.stats b {
+    display: block;
+    overflow-wrap: anywhere;
+    font-size: 1.1rem;
+    font-variant-numeric: tabular-nums;
+}
+.stats span {
+    display: block;
+    margin-top: 2px;
+    color: #555;
+    font-size: 0.82rem;
+}
+.parameters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.rules p {
+    margin: 9px 0;
+}
+summary {
+    min-height: 30px;
     cursor: pointer;
+    font-weight: 700;
 }
 
-.rules-content {
-    padding-top: 8px;
-}
-
-.rules-content p {
-    margin: 10px 0;
-    font-size: 0.95rem;
-    line-height: 1.6;
-}
-
-/* 画面が広い場合は操作ボタンを横並びにする */
-@media (min-width: 560px) {
-    main {
-        padding: 20px;
-    }
-
-    .card {
-        padding: 16px;
-    }
-
-    .game-actions {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .mode-button {
-        grid-column: auto;
-    }
-
-    .training-settings {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .stats {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .next-preview-grid {
-        gap: 12px;
-    }
-
-    .next-stone {
-        flex-basis: 60px;
-        width: 60px;
-        height: 60px;
-        font-size: 1.65rem;
-    }
-}
-
-/* とても狭い画面でも文字と盤面をはみ出させない */
 @media (max-width: 360px) {
     main {
         padding: 8px;
     }
-
-    .card {
-        padding: 10px;
+    .panel {
+        padding: 9px;
     }
-
-    .next-preview-grid {
+    .button-grid {
+        gap: 6px;
+    }
+    .cell {
+        font-size: 1.7rem;
+    }
+    .stone {
+        flex-basis: 42px;
+        width: 42px;
+        height: 42px;
+        font-size: 0.95rem;
+    }
+    .preview {
+        padding: 6px;
+    }
+    .preview-content {
+        gap: 6px;
+    }
+    .stats.three {
         grid-template-columns: 1fr;
-    }
-
-    .next-preview-content {
-        gap: 12px;
-    }
-
-    .next-stone {
-        flex-basis: 56px;
-        width: 56px;
-        height: 56px;
-    }
-
-    .progress-info {
-        justify-content: flex-start;
-        gap: 6px 14px;
     }
 }
