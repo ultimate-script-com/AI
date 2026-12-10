@@ -1,24 +1,36 @@
 (function main() {
   "use strict";
-  const N = 3,
-    CELLS = 9,
-    ACTIONS = 9,
+  const N = 5,
+    CELLS = N * N,
+    ACTIONS = CELLS,
     BLACK = 1,
     WHITE = 2,
     other = (c) => 3 - c;
   const $ = (id) => document.getElementById(id),
     cv = $("board"),
     cx = cv.getContext("2d");
-  const LINES = [
-    [0, 1, 2],
-    [3, 4, 5],
-    [6, 7, 8],
-    [0, 3, 6],
-    [1, 4, 7],
-    [2, 5, 8],
-    [0, 4, 8],
-    [2, 4, 6],
-  ];
+  // 5×5盤上の、横・縦・斜めの連続した3マスの組み合わせを作成する。
+  function createLines() {
+    const lines = [];
+    // 横方向
+    for (let r = 0; r < N; r++)
+      for (let c = 0; c <= N - 3; c++)
+        lines.push([r * N + c, r * N + c + 1, r * N + c + 2]);
+    // 縦方向
+    for (let r = 0; r <= N - 3; r++)
+      for (let c = 0; c < N; c++)
+        lines.push([r * N + c, (r + 1) * N + c, (r + 2) * N + c]);
+    // 左上から右下への斜め
+    for (let r = 0; r <= N - 3; r++)
+      for (let c = 0; c <= N - 3; c++)
+        lines.push([r * N + c, (r + 1) * N + c + 1, (r + 2) * N + c + 2]);
+    // 右上から左下への斜め
+    for (let r = 0; r <= N - 3; r++)
+      for (let c = 2; c < N; c++)
+        lines.push([r * N + c, (r + 1) * N + c - 1, (r + 2) * N + c - 2]);
+    return lines;
+  }
+  const LINES = createLines();
   let board = new Uint8Array(CELLS),
     turn = BLACK,
     lastMover = 0,
@@ -126,10 +138,13 @@
     return x.join("") + "|" + p + "|" + next[0] + next[1];
   }
   function decodeStateKey(k, out) {
-    for (let i = 0; i < CELLS; i++) out[i] = k.charCodeAt(i) - 48;
+    const first = k.indexOf("|"),
+      second = k.indexOf("|", first + 1),
+      boardKey = k.slice(0, first);
+    for (let i = 0; i < CELLS; i++) out[i] = boardKey.charCodeAt(i) - 48;
     return {
-      player: k.charCodeAt(10) - 48,
-      next: [k.charCodeAt(12) - 48, k.charCodeAt(13) - 48],
+      player: Number(k.slice(first + 1, second)),
+      next: [Number(k[second + 1]), Number(k[second + 2])],
     };
   }
   function fillLegal(x, out = legalBuffer) {
@@ -272,7 +287,7 @@
       cx.strokeStyle = color === BLACK ? "#090909" : "#8b8173";
       cx.stroke();
       cx.fillStyle = color === BLACK ? "#fff" : "#242424";
-      cx.font = "bold 72px system-ui,sans-serif";
+      cx.font = `bold ${Math.floor(cell * 0.48)}px system-ui,sans-serif`;
       cx.textAlign = "center";
       cx.textBaseline = "middle";
       cx.fillText(num === -1 ? "−1" : num === 1 ? "+1" : "0", x, y + 2);
@@ -371,7 +386,7 @@
       if (fullBoard()) {
         over = true;
         winner = 0;
-        msg("引き分け：9マスが埋まり、勝利ラインがありません。");
+        msg("引き分け：25マスが埋まり、勝利ラインがありません。");
       } else {
         const sig = stateSignature(board, turn, nextDigit);
         if (seenPositions.has(sig)) {
@@ -595,7 +610,7 @@
     updateStats(0, 0, "manual", 0);
   }
   const DB_NAME =
-      "black-white-any-complete-line-zero-clear-keep-placed-stone-3x3-d4-cyclic-minus1-0-plus1-v1",
+      "black-white-any-complete-line-zero-clear-keep-placed-stone-5x5-d4-cyclic-minus1-0-plus1-v1",
     DB_VERSION = 1,
     STATE_STORE = "states",
     META_STORE = "meta";
@@ -634,8 +649,8 @@
         {
           version: 1,
           algorithm:
-            "zero-sum-tabular-d4-both-minus1-0-plus1-cycle-starter-minus1-second-plus1-zero-line-clear-keep-placed-stone-v1",
-          game: "black-white-any-complete-line-zero-clear-keep-placed-stone-3x3-cyclic-minus1-0-plus1",
+            "zero-sum-tabular-d4-5x5-both-minus1-0-plus1-cycle-starter-minus1-second-plus1-zero-line-clear-keep-placed-stone-v1",
+          game: "black-white-any-complete-line-zero-clear-keep-placed-stone-5x5-cyclic-minus1-0-plus1",
           games,
           results,
           savedAt: Date.now(),
@@ -702,9 +717,9 @@
     if (
       !meta ||
       meta.game !==
-        "black-white-any-complete-line-zero-clear-keep-placed-stone-3x3-cyclic-minus1-0-plus1" ||
+        "black-white-any-complete-line-zero-clear-keep-placed-stone-5x5-cyclic-minus1-0-plus1" ||
       meta.algorithm !==
-        "zero-sum-tabular-d4-both-minus1-0-plus1-cycle-starter-minus1-second-plus1-zero-line-clear-keep-placed-stone-v1"
+        "zero-sum-tabular-d4-5x5-both-minus1-0-plus1-cycle-starter-minus1-second-plus1-zero-line-clear-keep-placed-stone-v1"
     )
       throw new Error("このゲーム形式のデータではありません");
     games = meta.games || 0;
@@ -840,8 +855,8 @@
       const payload = {
         version: 1,
         algorithm:
-          "zero-sum-tabular-d4-both-minus1-0-plus1-cycle-starter-minus1-second-plus1-zero-line-clear-keep-placed-stone-v1",
-        game: "black-white-any-complete-line-zero-clear-keep-placed-stone-3x3-cyclic-minus1-0-plus1",
+          "zero-sum-tabular-d4-5x5-both-minus1-0-plus1-cycle-starter-minus1-second-plus1-zero-line-clear-keep-placed-stone-v1",
+        game: "black-white-any-complete-line-zero-clear-keep-placed-stone-5x5-cyclic-minus1-0-plus1",
         games,
         results,
         equivalentStateCount,
@@ -855,7 +870,7 @@
         a = document.createElement("a");
       a.href = url;
       a.download =
-        "black-white-zero-line-clear-keep-placed-stone-cyclic-minus1-0-plus1-3x3-qlearning.json";
+        "black-white-zero-line-clear-keep-placed-stone-cyclic-minus1-0-plus1-5x5-qlearning.json";
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       msg("JSONを書き出しました");
@@ -865,7 +880,9 @@
   };
   $("reset").onclick = async () => {
     if (
-      !confirm("新しい黒白ゼロ和ライン消去ゲームの学習データを初期化しますか？")
+      !confirm(
+        "新しい5×5黒白ゼロ和ライン消去ゲームの学習データを初期化しますか？",
+      )
     )
       return;
     Q.clear();
