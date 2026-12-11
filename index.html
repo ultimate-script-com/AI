@@ -4,23 +4,26 @@
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#0f172a" />
-        <title>偶数ライン ~EVEN LINE~</title>
+        <title>偶数ライン</title>
         <link rel="stylesheet" href="style.css" />
         <script src="script.js" defer></script>
     </head>
     <body>
         <main>
-            <h1>偶数ライン ~EVEN LINE~</h1>
-            <div id="board" aria-label="ゲーム盤面"></div>
+            <h1>偶数ライン</h1>
+            <div id="board-area">
+                <div id="board" aria-label="ゲーム盤面"></div>
+                <div id="result" role="status" aria-live="assertive"></div>
+            </div>
             <ul id="rules">
                 <li>先手は0、後手は1から始め、各自0と1を交互に打つ。</li>
                 <li>
-                    色に関係なく、3つの石の和が奇数なら、その列の3つすべてが消える。
+                    色に関係なく、3つの数の和が奇数なら、その列の3つすべてが消える。
                 </li>
                 <li>
-                    同じ色の石が3つ並び、和が偶数なら勝利。勝利判定を優先する。
+                    同じ色の数が3つ並び、和が偶数なら勝利。勝利判定を優先する。
                 </li>
-                <li>あなたの数字は青緑、AIの数字は赤で表示する。</li>
+                <li>あなたの数は青緑、AIの数は赤で表示する。</li>
             </ul>
             <div id="controls">
                 <button id="start" type="button">学習開始</button>

@@ -34,6 +34,7 @@ const stopButton = document.getElementById("stop");
 const resetButton = document.getElementById("reset");
 const statusElement = document.getElementById("status");
 const boardElement = document.getElementById("board");
+const resultElement = document.getElementById("result");
 
 const qTable = new Map();
 let dbPromise;
@@ -384,6 +385,13 @@ function finishHumanGame(message, version) {
   resetButton.disabled = false;
   renderBoard(true);
   statusElement.textContent = message;
+  resultElement.textContent = message;
+  resultElement.dataset.result = message.startsWith("あなたの勝ち")
+    ? "win"
+    : message.startsWith("AIの勝ち")
+      ? "lose"
+      : "draw";
+  resultElement.classList.add("show");
 
   // No replay button: the next match starts automatically.
   setTimeout(() => {
@@ -480,6 +488,9 @@ function startHumanGame() {
   stopButton.disabled = true;
   resetButton.disabled = false;
   renderBoard();
+  resultElement.classList.remove("show");
+  resultElement.textContent = "";
+  delete resultElement.dataset.result;
   statusElement.textContent = `${storageWarning ? storageWarning + " " : ""}あなたは${humanPlayer === firstMover ? "先手" : "後手"}です。${currentTurnText()}`;
 
   if (game.current !== humanPlayer) {
@@ -530,6 +541,9 @@ function startTraining() {
   gameBusy = false;
   training = true;
   renderBoard(true);
+  resultElement.classList.remove("show");
+  resultElement.textContent = "";
+  delete resultElement.dataset.result;
   statusElement.textContent = `自動対戦回数：${completedGames.toLocaleString("ja-JP")}回`;
   startButton.disabled = true;
   stopButton.disabled = false;
@@ -561,6 +575,9 @@ async function resetLearning() {
   resetButton.disabled = true;
   statusElement.textContent = "学習データをリセットしています…";
   renderBoard(true);
+  resultElement.classList.remove("show");
+  resultElement.textContent = "";
+  delete resultElement.dataset.result;
 
   try {
     await deleteQTable();
