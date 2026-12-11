@@ -116,8 +116,11 @@ button:disabled {
     position: absolute;
     inset: 0;
     z-index: 2;
-    display: grid;
-    place-items: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
     padding: 16px;
     border-radius: 12px;
     font-size: clamp(1.5rem, 8vw, 2.4rem);
@@ -131,22 +134,37 @@ button:disabled {
 
 #result.show {
     visibility: visible;
+    pointer-events: auto;
     animation: result-pop 350ms ease-out forwards;
+}
+
+#replay {
+    padding: 12px 20px;
+    border: 0;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: #0f172a;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    text-shadow: none;
+    cursor: pointer;
+    touch-action: manipulation;
 }
 
 #result[data-result="win"] {
     color: #6ee7b7;
-    background: #064e3bef;
+    background: rgba(6, 78, 59, 0.78);
 }
 
 #result[data-result="lose"] {
     color: #fca5a5;
-    background: #7f1d1def;
+    background: rgba(127, 29, 29, 0.78);
 }
 
 #result[data-result="draw"] {
     color: #e2e8f0;
-    background: #334155ef;
+    background: rgba(51, 65, 85, 0.82);
 }
 
 #board button {
@@ -179,7 +197,7 @@ button:disabled {
 }
 
 #board button.clearing {
-    animation: clear-stone 1200ms ease-out forwards;
+    animation: clear-stone 1600ms ease-out forwards;
 }
 
 @keyframes clear-stone {

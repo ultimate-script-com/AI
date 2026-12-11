@@ -35,6 +35,8 @@ const resetButton = document.getElementById("reset");
 const statusElement = document.getElementById("status");
 const boardElement = document.getElementById("board");
 const resultElement = document.getElementById("result");
+const resultMessageElement = document.getElementById("result-message");
+const replayButton = document.getElementById("replay");
 
 const qTable = new Map();
 let dbPromise;
@@ -353,7 +355,7 @@ function waitForAnimation(element) {
 
     element.addEventListener("animationend", finish, { once: true });
     // Fallback in case animations are disabled by the browser.
-    setTimeout(finish, 1300);
+    setTimeout(finish, 1700);
     element.classList.add("clearing");
   });
 }
@@ -385,19 +387,13 @@ function finishHumanGame(message, version) {
   resetButton.disabled = false;
   renderBoard(true);
   statusElement.textContent = message;
-  resultElement.textContent = message;
+  resultMessageElement.textContent = message;
   resultElement.dataset.result = message.startsWith("あなたの勝ち")
     ? "win"
     : message.startsWith("AIの勝ち")
       ? "lose"
       : "draw";
   resultElement.classList.add("show");
-
-  // No replay button: the next match starts automatically.
-  setTimeout(() => {
-    if (version !== gameVersion || training) return;
-    startHumanGame();
-  }, 1600);
 }
 
 async function playHumanMove(action, version) {
@@ -489,7 +485,7 @@ function startHumanGame() {
   resetButton.disabled = false;
   renderBoard();
   resultElement.classList.remove("show");
-  resultElement.textContent = "";
+  resultMessageElement.textContent = "";
   delete resultElement.dataset.result;
   statusElement.textContent = `${storageWarning ? storageWarning + " " : ""}あなたは${humanPlayer === firstMover ? "先手" : "後手"}です。${currentTurnText()}`;
 
@@ -542,7 +538,7 @@ function startTraining() {
   training = true;
   renderBoard(true);
   resultElement.classList.remove("show");
-  resultElement.textContent = "";
+  resultMessageElement.textContent = "";
   delete resultElement.dataset.result;
   statusElement.textContent = `自動対戦回数：${completedGames.toLocaleString("ja-JP")}回`;
   startButton.disabled = true;
@@ -576,7 +572,7 @@ async function resetLearning() {
   statusElement.textContent = "学習データをリセットしています…";
   renderBoard(true);
   resultElement.classList.remove("show");
-  resultElement.textContent = "";
+  resultMessageElement.textContent = "";
   delete resultElement.dataset.result;
 
   try {
@@ -609,6 +605,7 @@ boardElement.addEventListener("click", (event) => {
 
 startButton.addEventListener("click", startTraining);
 stopButton.addEventListener("click", stopTraining);
+replayButton.addEventListener("click", startHumanGame);
 resetButton.addEventListener("click", resetLearning);
 
 async function initialize() {
