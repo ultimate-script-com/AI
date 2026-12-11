@@ -127,15 +127,45 @@ button:disabled {
     font-weight: 900;
     text-align: center;
     text-shadow: 0 2px 12px #0008;
+    background: transparent;
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
+    isolation: isolate;
+}
+
+#result::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    background: var(--result-background);
+    pointer-events: none;
+}
+
+#result > * {
+    position: relative;
+    z-index: 1;
 }
 
 #result.show {
     visibility: visible;
     pointer-events: auto;
     animation: result-pop 350ms ease-out forwards;
+}
+
+#result.show::before {
+    animation: result-background-fade 3s ease-out forwards;
+}
+
+@keyframes result-background-fade {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0.18;
+    }
 }
 
 #replay {
@@ -154,17 +184,17 @@ button:disabled {
 
 #result[data-result="win"] {
     color: #6ee7b7;
-    background: rgba(6, 78, 59, 0.78);
+    --result-background: rgba(6, 78, 59, 0.92);
 }
 
 #result[data-result="lose"] {
     color: #fca5a5;
-    background: rgba(127, 29, 29, 0.78);
+    --result-background: rgba(127, 29, 29, 0.92);
 }
 
 #result[data-result="draw"] {
     color: #e2e8f0;
-    background: rgba(51, 65, 85, 0.82);
+    --result-background: rgba(51, 65, 85, 0.92);
 }
 
 #board button {

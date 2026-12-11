@@ -2,11 +2,11 @@
 
 // ZERO LINE: 3x3 Q-learning self-play and human-vs-AI.
 
-const ALPHA = 0.2;
-const GAMMA = 0.9;
-const EPSILON_START = 0.3;
-const EPSILON_MIN = 0.05;
-const EPSILON_DECAY = 0.9999;
+const ALPHA = 0.1;
+const GAMMA = 0.99;
+const EPSILON_START = 0.5;
+const EPSILON_MIN = 0.02;
+const EPSILON_DECAY = 0.99995;
 const SAVE_EVERY_GAMES = 1000;
 const MAX_TURNS = 200;
 const DB_NAME = "zero-line-db";
