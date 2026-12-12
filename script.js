@@ -1,6 +1,6 @@
 "use strict";
 
-// 偶数ライン: 3x3 の Q 学習による自己対戦と、人間 vs AI。
+// 偶数三目ならべ: 3x3 の Q 学習による自己対戦と、人間 vs AI。
 // プレイヤー 0 が先手(0 から開始)、プレイヤー 1 が後手(1 から開始)。
 // 各自、自分の手番ごとに 0 と 1 を交互に打つ。
 
@@ -10,12 +10,14 @@ const EPSILON_START = 0.5;
 const EPSILON_MIN = 0.02;
 const EPSILON_DECAY = 0.99995;
 const SLICE_MS = 16; // 画面に処理を戻すまでに学習へ使う時間
-const SAVE_INTERVAL_MS = 1000;
+const STATUS_INTERVAL_MS = 1000; // 自動対戦回数の表示を更新する間隔
+const SAVE_INTERVAL_MS = 30000; // 学習結果を保存する間隔
 const MAX_TURNS = 200;
-const DB_NAME = "zero-line-db";
-const DB_STORE = "models";
-const MODEL_ID = "binary-odd-clear-all-first0-second1-even-win-v5";
-const RULES_VERSION = 5;
+const DB_NAME = "even-sanmoku-db";
+const DB_STORE = "q-tables";
+const MODEL_ID = "main";
+// ルールや状態の表し方を変えたら +1 する(古い学習データは読み込まれなくなる)。
+const RULES_VERSION = 1;
 
 // prettier-ignore
 const LINES = [
@@ -352,6 +354,7 @@ function startHumanGame() {
 
 async function runTraining() {
   storageWarning = "";
+  let lastStatus = Date.now();
   let lastSave = Date.now();
 
   try {
@@ -363,7 +366,10 @@ async function runTraining() {
         completedGames++;
       } while (performance.now() < sliceEnd);
 
-      statusElement.textContent = gamesText();
+      if (Date.now() - lastStatus >= STATUS_INTERVAL_MS) {
+        statusElement.textContent = gamesText();
+        lastStatus = Date.now();
+      }
       if (Date.now() - lastSave >= SAVE_INTERVAL_MS) {
         await saveQTable();
         lastSave = Date.now();
