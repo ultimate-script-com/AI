@@ -1,8 +1,10 @@
 "use strict";
 
-// 偶数三目ならべ: 3x3 の Q 学習による自己対戦と、人間 vs AI。
-// プレイヤー 0 が先手(0 から開始)、プレイヤー 1 が後手(1 から開始)。
-// 各自、自分の手番ごとに 0 と 1 を交互に打つ。
+// 虚数三目ならべ: 3x3 の Q 学習による自己対戦と、人間 vs AI。
+// プレイヤー 0 が先手。先手・後手に関係なく、手数 n 手目に i^n を打つ
+// (1 手目 i^1、2 手目 i^2、3 手目 i^3、4 手目 i^4 = 1、…)。
+// 石は手数 power(表示用の指数)と、規則判定用の value = power を 4 で割った余り
+// (i^0=1, i^1=i, i^2=-1, i^3=-i)で持つ。
 
 const ALPHA = 0.1;
 const GAMMA = 0.99;
@@ -10,14 +12,14 @@ const EPSILON_START = 0.5;
 const EPSILON_MIN = 0.02;
 const EPSILON_DECAY = 0.99995;
 const SLICE_MS = 16; // 画面に処理を戻すまでに学習へ使う時間
-const STATUS_INTERVAL_MS = 1000; // 自動対戦回数の表示を更新する間隔
-const SAVE_INTERVAL_MS = 30000; // 学習結果を保存する間隔
+const STATUS_INTERVAL_MS = 20; // 自動対戦回数の表示を更新する間隔
+const SAVE_INTERVAL_MS = 10000; // 学習結果を保存する間隔
 const MAX_TURNS = 200;
 const DB_NAME = "even-sanmoku-db";
 const DB_STORE = "q-tables";
 const MODEL_ID = "main";
 // ルールや状態の表し方を変えたら +1 する(古い学習データは読み込まれなくなる)。
-const RULES_VERSION = 1;
+const RULES_VERSION = 2;
 
 // prettier-ignore
 const LINES = [
@@ -108,14 +110,13 @@ const deleteQTable = () =>
 // ---------- ゲームルール ----------
 
 const createGame = () => ({
-  board: Array(9).fill(null), // null か { owner, value }
-  moveCounts: [0, 0],
+  board: Array(9).fill(null), // null か { owner, value, power }(power: 手数、value: power を 4 で割った余り)
   current: 0,
   turns: 0,
 });
 
-const nextStoneValue = (state, player) =>
-  (player + state.moveCounts[player]) % 2;
+// 1 手目が i^1、2 手目が i^2、… と、先手・後手に関係なく手数で決まる。
+const nextExponent = (state) => (state.turns + 1) % 4;
 
 const legalActions = (state) =>
   [...Array(9).keys()].filter((i) => state.board[i] === null);
@@ -130,45 +131,44 @@ function stateKey(state, player) {
       cell ? (cell.owner === player ? "S" : "O") + cell.value : "_",
     )
     .join("");
-  return [
-    nextStoneValue(state, player),
-    nextStoneValue(state, 1 - player),
-    cells,
-  ].join("|");
+  return `${nextExponent(state)}|${cells}`;
 }
 
-// 3 マスすべてに石がある列を、石と「和が偶数か」つきで返す。
+// 3 マスすべてに石がある列を返す。指数の和を 4 で割った余りが 2 なら、積は −1。
 function fullLines(state) {
   const lines = [];
   for (const line of LINES) {
     const stones = line.map((i) => state.board[i]);
     if (!stones.every(Boolean)) continue;
     const sum = stones.reduce((total, stone) => total + stone.value, 0);
-    lines.push({ line, stones, even: sum % 2 === 0 });
+    lines.push({ line, stones, negative: sum % 4 === 2 });
   }
   return lines;
 }
 
 // 石を置き、{ winner, clearCells } を返す。盤面からの消去は呼び出し側で行う
 // (対局中は消去アニメーションを挟むため)。
+// 積が −1 の列は、持ち主に関係なく勝ち判定より先に消える。
+// 消えずに残った列に、同じ持ち主の石が 3 つ並んでいれば、その持ち主の勝ち。
 function placeStone(state, action) {
   const player = state.current;
-  state.board[action] = { owner: player, value: nextStoneValue(state, player) };
-  state.moveCounts[player]++;
+  state.board[action] = {
+    owner: player,
+    value: nextExponent(state),
+    power: state.turns + 1,
+  };
   state.turns++;
 
   const lines = fullLines(state);
-
-  // 勝利判定が優先: 同じ持ち主の石 3 つで、和が偶数。
+  const clearCells = [
+    ...new Set(lines.filter((l) => l.negative).flatMap((l) => l.line)),
+  ];
   const win = lines.find(
-    ({ stones, even }) =>
-      even && stones.every((s) => s.owner === stones[0].owner),
+    ({ line, stones }) =>
+      !line.some((i) => clearCells.includes(i)) &&
+      stones.every((s) => s.owner === stones[0].owner),
   );
-  if (win) return { winner: win.stones[0].owner, clearCells: [] };
-
-  // 色に関係なく、和が奇数の列は 3 つとも消える(最後に置いた石も含む)。
-  const odd = lines.filter(({ even }) => !even);
-  return { winner: null, clearCells: [...new Set(odd.flatMap((l) => l.line))] };
+  return { winner: win ? win.stones[0].owner : null, clearCells };
 }
 
 function removeClearedStones(state, cells) {
@@ -248,11 +248,19 @@ function renderBoard() {
 
       if (cell) {
         const isHuman = cell.owner === humanPlayer;
-        button.textContent = cell.value;
+        const stone = document.createElement("span");
+        stone.className = "stone";
+        const power = document.createElement("sup");
+        power.textContent = cell.power;
+        const base = document.createElement("i"); // 数学の虚数単位らしく斜体で表示する
+        base.className = "imag";
+        base.textContent = "i";
+        stone.append(base, power); // i の右肩に手数を指数として表示する
+        button.append(stone);
         button.dataset.owner = isHuman ? "human" : "ai";
         button.setAttribute(
           "aria-label",
-          `${i + 1}番、${cell.value}、${isHuman ? "あなた" : "AI"}`,
+          `${i + 1}番、iの${cell.power}乗、${isHuman ? "あなた" : "AI"}`,
         );
       } else {
         button.setAttribute("aria-label", `${i + 1}番、空きマス`);
@@ -272,7 +280,7 @@ function waitForAnimation(element) {
 
 async function animateClearing(cells) {
   if (cells.length === 0) return;
-  setStatus("奇数の列を消去中…");
+  setStatus("積が−1の列を消去中…");
   const buttons = cells.map((i) =>
     boardElement.querySelector(`[data-index="${i}"]`),
   );
@@ -311,13 +319,13 @@ async function playMove(action) {
 
   const { winner, clearCells } = placeStone(game, action);
   renderBoard();
-  if (winner !== null)
-    return finishGame(winner === humanPlayer ? "win" : "lose");
 
   await animateClearing(clearCells);
   if (version !== gameVersion) return; // 待っている間に学習開始・リセットされた
 
   removeClearedStones(game, clearCells);
+  if (winner !== null)
+    return finishGame(winner === humanPlayer ? "win" : "lose");
   if (isDraw(game)) return finishGame("draw");
 
   game.current = 1 - player;

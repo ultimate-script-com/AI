@@ -13,7 +13,7 @@
 
 body {
     min-width: 280px;
-    min-height: 100vh;
+    min-height: 100dvh;
     margin: 0;
     padding: 24px 16px;
 }
@@ -253,4 +253,38 @@ button:disabled {
         opacity: 0;
         filter: brightness(1);
     }
+}
+
+#board .stone {
+    white-space: nowrap;
+}
+
+#board .stone sup {
+    margin-left: 0.05em;
+    font-size: 0.55em;
+    line-height: 0;
+}
+
+.imag {
+    font-family: "Times New Roman", "STIX Two Text", "Cambria Math", serif;
+    font-style: italic;
+    font-weight: 400;
+}
+
+#subtitle sup,
+#rules sup {
+    font-size: 0.75em;
+    line-height: 0;
+}
+
+#board .stone {
+    font-family: "Times New Roman", "STIX Two Text", "Cambria Math", serif;
+}
+
+#board .stone .imag {
+    font-size: 1.2em;
+}
+
+#board .stone sup {
+    font-weight: 600;
 }
