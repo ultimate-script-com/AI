@@ -3,15 +3,40 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>偶数三目ならべ｜偶数を揃えろ、奇数は消える、AIを育てろ</title>
+        <meta
+            name="description"
+            content="偶数が揃えば勝ち、奇数の列は消える三目ならべ。自己対戦でAIを強化学習で育て、育てたAIと対戦できるブラウザゲームです。"
+        />
         <meta name="theme-color" content="#0f172a" />
-        <title>偶数三目ならべ</title>
+
+        <!-- OGP(SNSでシェアされたときの表示) -->
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="偶数三目ならべ" />
+        <meta property="og:title" content="偶数三目ならべ" />
+        <meta
+            property="og:description"
+            content="偶数を揃えろ、奇数は消える、AIを育てろ。自己対戦でAIを育てて勝負するブラウザゲーム。"
+        />
+        <meta property="og:locale" content="ja_JP" />
+        <meta name="twitter:card" content="summary" />
+
+        <!--
+            公開URLが決まったら、下の3行の https://example.com/ を実際のURLに直し、
+            コメントを外す。og:image は 1200×630px 程度の画像の絶対URLにする。
+            画像を設定したら、twitter:card は summary_large_image にする。
+        -->
+        <!-- <link rel="canonical" href="https://example.com/" /> -->
+        <!-- <meta property="og:url" content="https://example.com/" /> -->
+        <!-- <meta property="og:image" content="https://example.com/ogp.png" /> -->
+
         <link rel="stylesheet" href="style.css" />
         <script src="script.js" defer></script>
     </head>
     <body>
         <main>
             <h1>偶数三目ならべ</h1>
-            <p id="subtitle">偶数を揃えろ、奇数は消える、AIは学ぶ</p>
+            <p id="subtitle">偶数を揃えろ、奇数は消える、AIを育てろ</p>
             <div id="board-area">
                 <div id="board" aria-label="ゲーム盤面"></div>
                 <div id="result" role="status" aria-live="assertive">
