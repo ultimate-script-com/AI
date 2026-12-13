@@ -333,11 +333,6 @@ h2 + #rules {
     text-decoration: none;
 }
 
-.book-link:hover,
-.book-link:focus-visible {
-    background: rgba(0, 191, 165, 0.25);
-}
-
 .ad-slot {
     margin: 0 0 16px;
     padding: 12px;
