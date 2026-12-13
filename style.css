@@ -319,23 +319,11 @@ h2 + #rules {
     margin-top: 8px;
 }
 
-.book-link {
-    display: block;
-    margin: 12px 0;
-    padding: 14px 16px;
-    border: 1px solid var(--human-color);
-    border-radius: 12px;
-    background: rgba(0, 191, 165, 0.12);
-    color: #f8fafc;
-    font-size: 1.15rem;
-    font-weight: 700;
-    line-height: 1.6;
-    text-decoration: none;
-}
-
 .ad-slot {
+    width: 100%;
     margin: 0 0 16px;
-    padding: 12px;
+    padding: clamp(8px, 3vw, 12px); /* 画面が狭いほど余白を小さく */
+    overflow: hidden;
     border: 1px solid #334155;
     border-radius: 12px;
     background: #1e293b;
@@ -344,23 +332,34 @@ h2 + #rules {
 .ad-label {
     margin: 0 0 8px;
     color: #94a3b8;
-    font-size: 0.75rem;
+    font-size: clamp(0.7rem, 2.6vw, 0.8rem);
     text-align: left;
 }
 
 .ad-image-link {
-    display: block;
-    height: 240px; /* 画像の読み込み前に高さを確保して、レイアウトのずれを防ぐ */
-    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: clamp(
+        160px,
+        56vw,
+        240px
+    ); /* 読み込み前に高さを確保して、レイアウトのずれを防ぐ */
+    padding: clamp(6px, 2vw, 10px);
     border-radius: 8px;
     background: #fff;
 }
 
 .ad-image-link img {
     display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
+    width: auto;
+    max-width: 100%; /* 枠の幅を超えない */
+    height: auto;
+    max-height: clamp(
+        150px,
+        52vw,
+        260px
+    ); /* 画面幅に合わせて高さの上限が変わる */
 }
 
 .ad-slot .book-link {
