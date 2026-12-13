@@ -4,20 +4,88 @@
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#0f172a" />
-        <title>虚数三目ならべ</title>
-        <link rel="stylesheet" href="style.css" />
-        <script src="script.js" defer></script>
+        <meta name="color-scheme" content="dark" />
 
+        <!-- 基本のSEO -->
+        <title>虚数三目ならべ｜AIを育てて対戦するブラウザゲーム</title>
+        <meta
+            name="description"
+            content="虚数 i の手数乗を打ち合う三目ならべ。縦・横・斜めの積が −1 の列は消え、同じ色が3つ並べば勝ち。ブラウザ内で強化学習を行い、育てたAIと対戦できる無料ゲームです。"
+        />
+        <meta name="robots" content="index, follow, max-image-preview:large" />
+        <link rel="canonical" href="https://ultimate-script.com/" />
+        <meta name="application-name" content="虚数三目ならべ" />
+
+        <!-- OGP(SNSでシェアされたときの表示) -->
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="虚数三目ならべ" />
+        <meta
+            property="og:title"
+            content="虚数三目ならべ｜AIを育てて対戦するブラウザゲーム"
+        />
+        <meta
+            property="og:description"
+            content="虚数 i の手数乗を打ち合う三目ならべ。縦・横・斜めの積が −1 の列は消え、同じ色が3つ並べば勝ち。ブラウザ内で強化学習を行い、育てたAIと対戦できる無料ゲームです。"
+        />
+        <meta property="og:url" content="https://ultimate-script.com/" />
+        <meta property="og:locale" content="ja_JP" />
         <meta
             property="og:image"
             content="https://ultimate-script.com/ogp.png"
         />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
-        <meta property="og:title" content="虚数三目ならべ" />
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://ultimate-script.com/" />
+        <meta
+            property="og:image:alt"
+            content="虚数三目ならべの盤面。i¹、i³、i⁵ が斜めに並んだ勝ちの形"
+        />
         <meta name="twitter:card" content="summary_large_image" />
+        <meta
+            name="twitter:title"
+            content="虚数三目ならべ｜AIを育てて対戦するブラウザゲーム"
+        />
+        <meta
+            name="twitter:description"
+            content="虚数 i の手数乗を打ち合う三目ならべ。縦・横・斜めの積が −1 の列は消え、同じ色が3つ並べば勝ち。ブラウザ内で強化学習を行い、育てたAIと対戦できる無料ゲームです。"
+        />
+        <meta
+            name="twitter:image"
+            content="https://ultimate-script.com/ogp.png"
+        />
+        <meta
+            name="twitter:image:alt"
+            content="虚数三目ならべの盤面。i¹、i³、i⁵ が斜めに並んだ勝ちの形"
+        />
+
+        <!-- アイコン -->
+        <link rel="icon" type="image/png" sizes="192x192" href="favicon.png" />
+        <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+
+        <!-- 構造化データ(検索エンジン向けにゲームの情報を伝える) -->
+        <script type="application/ld+json">
+            {
+                "@context": "https://schema.org",
+                "@type": "WebApplication",
+                "name": "虚数三目ならべ",
+                "url": "https://ultimate-script.com/",
+                "description": "虚数 i の手数乗を打ち合う三目ならべ。縦・横・斜めの積が −1 の列は消え、同じ色が3つ並べば勝ち。ブラウザ内で強化学習を行い、育てたAIと対戦できる無料ゲームです。",
+                "applicationCategory": "GameApplication",
+                "genre": "ボードゲーム・パズル",
+                "operatingSystem": "Web ブラウザ",
+                "browserRequirements": "JavaScript が有効なブラウザ",
+                "inLanguage": "ja",
+                "image": "https://ultimate-script.com/ogp.png",
+                "isAccessibleForFree": true,
+                "offers": {
+                    "@type": "Offer",
+                    "price": "0",
+                    "priceCurrency": "JPY"
+                }
+            }
+        </script>
+
+        <link rel="stylesheet" href="style.css" />
+        <script src="script.js" defer></script>
     </head>
     <body>
         <main>
@@ -26,6 +94,12 @@
                 <i class="imag">i</i
                 >の手数乗を打ち合え、積が−1の列は消える、AIを育てろ
             </p>
+            <noscript>
+                <p>
+                    このゲームを遊ぶには、ブラウザの JavaScript
+                    を有効にしてください。
+                </p>
+            </noscript>
             <div id="board-area">
                 <div id="board" aria-label="ゲーム盤面"></div>
                 <div id="result" role="status" aria-live="assertive">
@@ -33,34 +107,50 @@
                     <button id="replay" type="button">もう一度遊ぶ</button>
                 </div>
             </div>
-            <ul id="rules">
-                <li>
-                    1手目は <i class="imag">i</i><sup>1</sup>、2手目は
-                    <i class="imag">i</i><sup>2</sup>、3手目は
-                    <i class="imag">i</i><sup>3</sup>、4手目は
-                    <i class="imag">i</i
-                    ><sup>4</sup>（＝1）と、先手・後手が交互に、手数乗の
-                    <i class="imag">i</i> を打つ。
-                </li>
-                <li>
-                    <i class="imag">i</i><sup>0</sup>＝1、<i class="imag">i</i
-                    ><sup>1</sup>＝<i class="imag">i</i>、<i class="imag">i</i
-                    ><sup>2</sup>＝−1、<i class="imag">i</i><sup>3</sup>＝−<i
-                        class="imag"
-                        >i</i
-                    >。色に関係なく、3つの数の積が−1になる列は、その3つすべてが消える。
-                </li>
-                <li>
-                    列が消えたあと、同じ色の数が3つ並んだ列が残っていれば勝利。消去が先で、勝利判定は後。
-                </li>
-                <li>あなたの数は青緑、AIの数は赤で表示する。</li>
-            </ul>
             <div id="controls">
                 <button id="start" type="button">学習開始</button>
                 <button id="stop" type="button" disabled>学習停止</button>
                 <button id="reset" type="button">学習データをリセット</button>
             </div>
             <p id="status" aria-live="polite">「学習開始」を押してください。</p>
+            <h2 id="rules-title">遊び方</h2>
+            <ul id="rules" aria-labelledby="rules-title">
+                <li>
+                    盤面に打つ数は
+                    <i class="imag">i</i> の累乗です。先手の1手目が
+                    <i class="imag">i</i><sup>1</sup>、後手の2手目が
+                    <i class="imag">i</i><sup>2</sup>、先手の3手目が
+                    <i class="imag">i</i
+                    ><sup>3</sup>
+                    と、<strong>手数がそのまま指数</strong>になります。
+                </li>
+                <li>
+                    縦・横・斜めのどれかで3マスがそろったとき、3つの数をかけた積が
+                    −1 なら、その3つは<strong>色に関係なく消えます</strong>。
+                </li>
+                <li>
+                    消えたあとに、<strong>同じ色の数が3つ並んだ列</strong>が残っていれば勝ちです。
+                </li>
+                <li>
+                    勝ちの列が積−1だった場合は、その列も消えるので勝ちになりません。勝ち判定は、消去のあとです。
+                </li>
+                <li>あなたは青緑、AIは赤で表示されます。</li>
+                <li>
+                    「学習開始」を押すと、AIがこのブラウザの中（ローカル環境）で自己対戦を繰り返し、強化学習で強くなります。学習結果はお使いの端末に保存され、外部には送信されません。学習を停止すると、育てたAIと対戦できます。
+                </li>
+            </ul>
         </main>
+        <footer>
+            <p>
+                【PR】<a
+                    href="https://link.amazon/B0iwgtlNC"
+                    rel="sponsored noopener"
+                    >虚数の本はこちら</a
+                >
+            </p>
+            <p>
+                Amazonのアソシエイトとして、虚数三目ならべは適格販売により収入を得ています。
+            </p>
+        </footer>
     </body>
 </html>

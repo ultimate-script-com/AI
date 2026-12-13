@@ -39,6 +39,7 @@ h1 {
 }
 
 #controls {
+    margin-top: 20px;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
@@ -282,4 +283,38 @@ button:disabled {
     font-size: 0.55em;
     font-weight: 600;
     line-height: 0;
+}
+
+#rules strong {
+    color: #f8fafc;
+}
+
+footer {
+    width: min(100%, 420px);
+    margin: 24px auto 0;
+    padding-top: 16px;
+    border-top: 1px solid #334155;
+    color: #94a3b8;
+    font-size: 0.85rem;
+    line-height: 1.8;
+    text-align: center;
+}
+
+footer p {
+    margin: 0;
+}
+
+footer a {
+    color: #7dd3fc;
+}
+
+h2 {
+    margin: 24px 4px 0;
+    color: #f8fafc;
+    font-size: 1.1rem;
+    text-align: left;
+}
+
+h2 + #rules {
+    margin-top: 8px;
 }
