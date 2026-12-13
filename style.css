@@ -318,3 +318,22 @@ h2 {
 h2 + #rules {
     margin-top: 8px;
 }
+
+.book-link {
+    display: block;
+    margin: 12px 0;
+    padding: 14px 16px;
+    border: 1px solid var(--human-color);
+    border-radius: 12px;
+    background: rgba(0, 191, 165, 0.12);
+    color: #f8fafc;
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.6;
+    text-decoration: none;
+}
+
+.book-link:hover,
+.book-link:focus-visible {
+    background: rgba(0, 191, 165, 0.25);
+}
