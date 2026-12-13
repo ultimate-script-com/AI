@@ -5,6 +5,7 @@
     color: #f8fafc;
     --human-color: #00bfa5;
     --ai-color: #f87171;
+    --math-font: "Times New Roman", "STIX Two Text", "Cambria Math", serif;
 }
 
 * {
@@ -255,18 +256,8 @@ button:disabled {
     }
 }
 
-#board .stone {
-    white-space: nowrap;
-}
-
-#board .stone sup {
-    margin-left: 0.05em;
-    font-size: 0.55em;
-    line-height: 0;
-}
-
 .imag {
-    font-family: "Times New Roman", "STIX Two Text", "Cambria Math", serif;
+    font-family: var(--math-font);
     font-style: italic;
     font-weight: 400;
 }
@@ -278,7 +269,8 @@ button:disabled {
 }
 
 #board .stone {
-    font-family: "Times New Roman", "STIX Two Text", "Cambria Math", serif;
+    font-family: var(--math-font);
+    white-space: nowrap;
 }
 
 #board .stone .imag {
@@ -286,5 +278,8 @@ button:disabled {
 }
 
 #board .stone sup {
+    margin-left: 0.05em;
+    font-size: 0.55em;
     font-weight: 600;
+    line-height: 0;
 }

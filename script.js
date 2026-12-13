@@ -55,7 +55,9 @@ let gameVersion = 0; // 進行中の非同期処理(アニメーション・AI�
 let gameBusy = false; // アニメーション・AI思考中は盤面を操作させない
 let storageWarning = "";
 
-const randomItem = (items) => items[Math.floor(Math.random() * items.length)];
+function randomItem(items) {
+  return items[Math.floor(Math.random() * items.length)];
+}
 
 // ---------- IndexedDB ----------
 
@@ -63,8 +65,9 @@ function openDatabase() {
   if (!dbPromise) {
     dbPromise = new Promise((resolve, reject) => {
       const request = indexedDB.open(DB_NAME, 1);
-      request.onupgradeneeded = () =>
+      request.onupgradeneeded = () => {
         request.result.createObjectStore(DB_STORE, { keyPath: "id" });
+      };
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
@@ -79,23 +82,31 @@ async function withStore(mode, operation) {
     const transaction = database.transaction(DB_STORE, mode);
     const request = operation(transaction.objectStore(DB_STORE));
     transaction.oncomplete = () => resolve(request.result);
-    transaction.onerror = transaction.onabort = () =>
-      reject(transaction.error || new Error("IndexedDBの処理が中断されました"));
+    transaction.onerror = transaction.onabort = () => {
+      if (transaction.error) {
+        reject(transaction.error);
+      } else {
+        reject(new Error("IndexedDBの処理が中断されました"));
+      }
+    };
   });
 }
 
 async function loadQTable() {
   const record = await withStore("readonly", (store) => store.get(MODEL_ID));
-  if (!record || record.rulesVersion !== RULES_VERSION) return;
-
-  for (const [key, values] of record.entries || []) {
-    if (Array.isArray(values) && values.length === 9) qTable.set(key, values);
+  if (record === undefined || record.rulesVersion !== RULES_VERSION) {
+    return;
   }
-  completedGames = record.games || 0;
+  for (const [key, values] of record.entries) {
+    if (Array.isArray(values) && values.length === 9) {
+      qTable.set(key, values);
+    }
+  }
+  completedGames = record.games;
 }
 
-const saveQTable = () =>
-  withStore("readwrite", (store) =>
+function saveQTable() {
+  return withStore("readwrite", (store) =>
     store.put({
       id: MODEL_ID,
       rulesVersion: RULES_VERSION,
@@ -103,35 +114,57 @@ const saveQTable = () =>
       games: completedGames,
     }),
   );
+}
 
-const deleteQTable = () =>
-  withStore("readwrite", (store) => store.delete(MODEL_ID));
+function deleteQTable() {
+  return withStore("readwrite", (store) => store.delete(MODEL_ID));
+}
 
 // ---------- ゲームルール ----------
 
-const createGame = () => ({
-  board: Array(9).fill(null), // null か { owner, value, power }(power: 手数、value: power を 4 で割った余り)
-  current: 0,
-  turns: 0,
-});
+function createGame() {
+  return {
+    board: Array(9).fill(null), // null か { owner, value, power }
+    current: 0,
+    turns: 0,
+  };
+}
 
 // 1 手目が i^1、2 手目が i^2、… と、先手・後手に関係なく手数で決まる。
-const nextExponent = (state) => (state.turns + 1) % 4;
+function nextExponent(state) {
+  return (state.turns + 1) % 4;
+}
 
-const legalActions = (state) =>
-  [...Array(9).keys()].filter((i) => state.board[i] === null);
+function legalActions(state) {
+  return [...Array(9).keys()].filter((i) => state.board[i] === null);
+}
 
-const isDraw = (state) =>
-  state.turns >= MAX_TURNS || legalActions(state).length === 0;
+function isDraw(state) {
+  return state.turns >= MAX_TURNS || legalActions(state).length === 0;
+}
 
 // 状態は常に手番プレイヤー視点(S=自分, O=相手)で符号化する。
 function stateKey(state, player) {
-  const cells = state.board
-    .map((cell) =>
-      cell ? (cell.owner === player ? "S" : "O") + cell.value : "_",
-    )
-    .join("");
+  let cells = "";
+  for (const cell of state.board) {
+    if (cell === null) {
+      cells += "_";
+    } else if (cell.owner === player) {
+      cells += "S" + cell.value;
+    } else {
+      cells += "O" + cell.value;
+    }
+  }
   return `${nextExponent(state)}|${cells}`;
+}
+
+// 状態に対応する Q 値を返す。未学習の状態は ZEROS(すべて 0)を返す。
+function getValues(state, player) {
+  const values = qTable.get(stateKey(state, player));
+  if (values === undefined) {
+    return ZEROS;
+  }
+  return values;
 }
 
 // 3 マスすべてに石がある列を返す。指数の和を 4 で割った余りが 2 なら、積は −1。
@@ -139,7 +172,9 @@ function fullLines(state) {
   const lines = [];
   for (const line of LINES) {
     const stones = line.map((i) => state.board[i]);
-    if (!stones.every(Boolean)) continue;
+    if (!stones.every((stone) => stone !== null)) {
+      continue;
+    }
     const sum = stones.reduce((total, stone) => total + stone.value, 0);
     lines.push({ line, stones, negative: sum % 4 === 2 });
   }
@@ -151,9 +186,8 @@ function fullLines(state) {
 // 積が −1 の列は、持ち主に関係なく勝ち判定より先に消える。
 // 消えずに残った列に、同じ持ち主の石が 3 つ並んでいれば、その持ち主の勝ち。
 function placeStone(state, action) {
-  const player = state.current;
   state.board[action] = {
-    owner: player,
+    owner: state.current,
     value: nextExponent(state),
     power: state.turns + 1,
   };
@@ -168,17 +202,26 @@ function placeStone(state, action) {
       !line.some((i) => clearCells.includes(i)) &&
       stones.every((s) => s.owner === stones[0].owner),
   );
-  return { winner: win ? win.stones[0].owner : null, clearCells };
+
+  let winner = null;
+  if (win !== undefined) {
+    winner = win.stones[0].owner;
+  }
+  return { winner, clearCells };
 }
 
 function removeClearedStones(state, cells) {
-  for (const index of cells) state.board[index] = null;
+  for (const index of cells) {
+    state.board[index] = null;
+  }
 }
 
 // ---------- 学習 ----------
 
 function chooseAction(values, actions, epsilon) {
-  if (Math.random() < epsilon) return randomItem(actions);
+  if (Math.random() < epsilon) {
+    return randomItem(actions);
+  }
   const best = Math.max(...actions.map((a) => values[a]));
   return randomItem(actions.filter((a) => values[a] === best));
 }
@@ -193,8 +236,11 @@ function trainOneGame() {
   while (true) {
     const player = state.current;
     const key = stateKey(state, player);
-    if (!qTable.has(key)) qTable.set(key, Array(9).fill(0));
-    const values = qTable.get(key);
+    let values = qTable.get(key);
+    if (values === undefined) {
+      values = Array(9).fill(0);
+      qTable.set(key, values);
+    }
     const action = chooseAction(values, legalActions(state), epsilon);
     const { winner, clearCells } = placeStone(state, action);
     removeClearedStones(state, clearCells);
@@ -204,29 +250,54 @@ function trainOneGame() {
     let target = 0;
     let finished = true;
     if (winner !== null) {
-      target = winner === player ? 1 : -1;
+      if (winner === player) {
+        target = 1;
+      } else {
+        target = -1;
+      }
     } else if (!isDraw(state)) {
       finished = false;
       state.current = 1 - player;
-      const next = qTable.get(stateKey(state, state.current)) || ZEROS;
+      const next = getValues(state, state.current);
       target = -GAMMA * Math.max(...legalActions(state).map((a) => next[a]));
     }
 
     values[action] += ALPHA * (target - values[action]);
-    if (finished) return;
+    if (finished) {
+      return;
+    }
   }
 }
 
 // ---------- 画面 ----------
 
-const gamesText = () =>
-  `自動対戦回数：${completedGames.toLocaleString("ja-JP")}回`;
+const OWNER_NAME = { human: "あなた", ai: "AI" };
+
+function gamesText() {
+  return `自動対戦回数：${completedGames.toLocaleString("ja-JP")}回`;
+}
+
+function ownerKey(player) {
+  if (player === humanPlayer) {
+    return "human";
+  }
+  return "ai";
+}
+
+function seatName(player) {
+  if (player === 0) {
+    return "先手";
+  }
+  return "後手";
+}
 
 // 対局に関するメッセージ用。保存エラーの警告があれば先頭に付ける。
 function setStatus(text) {
-  statusElement.textContent = storageWarning
-    ? `${storageWarning} ${text}`
-    : text;
+  if (storageWarning) {
+    statusElement.textContent = `${storageWarning} ${text}`;
+  } else {
+    statusElement.textContent = text;
+  }
 }
 
 function updateControls() {
@@ -235,35 +306,45 @@ function updateControls() {
   resetButton.disabled = locked || training;
 }
 
+// 石を「i の右肩に手数」の形で作る。
+function createStone(power) {
+  const base = document.createElement("i");
+  base.className = "imag";
+  base.textContent = "i";
+
+  const exponent = document.createElement("sup");
+  exponent.textContent = power;
+
+  const stone = document.createElement("span");
+  stone.className = "stone";
+  stone.append(base, exponent);
+  return stone;
+}
+
 // 盤面のボタンの disabled が「いま打てるか」を表す(クリック側はそれを信頼する)。
 function renderBoard() {
-  const myTurn = game && !gameBusy && game.current === humanPlayer;
+  const myTurn = game !== null && !gameBusy && game.current === humanPlayer;
   boardElement.replaceChildren(
     ...Array.from({ length: 9 }, (_, i) => {
-      const cell = game ? game.board[i] : null;
+      let cell = null;
+      if (game !== null) {
+        cell = game.board[i];
+      }
       const button = document.createElement("button");
       button.type = "button";
       button.dataset.index = i;
       button.disabled = !myTurn || cell !== null;
 
-      if (cell) {
-        const isHuman = cell.owner === humanPlayer;
-        const stone = document.createElement("span");
-        stone.className = "stone";
-        const power = document.createElement("sup");
-        power.textContent = cell.power;
-        const base = document.createElement("i"); // 数学の虚数単位らしく斜体で表示する
-        base.className = "imag";
-        base.textContent = "i";
-        stone.append(base, power); // i の右肩に手数を指数として表示する
-        button.append(stone);
-        button.dataset.owner = isHuman ? "human" : "ai";
+      if (cell === null) {
+        button.setAttribute("aria-label", `${i + 1}番、空きマス`);
+      } else {
+        const owner = ownerKey(cell.owner);
+        button.append(createStone(cell.power));
+        button.dataset.owner = owner;
         button.setAttribute(
           "aria-label",
-          `${i + 1}番、iの${cell.power}乗、${isHuman ? "あなた" : "AI"}`,
+          `${i + 1}番、iの${cell.power}乗、${OWNER_NAME[owner]}`,
         );
-      } else {
-        button.setAttribute("aria-label", `${i + 1}番、空きマス`);
       }
       return button;
     }),
@@ -279,7 +360,9 @@ function waitForAnimation(element) {
 }
 
 async function animateClearing(cells) {
-  if (cells.length === 0) return;
+  if (cells.length === 0) {
+    return;
+  }
   setStatus("積が−1の列を消去中…");
   const buttons = cells.map((i) =>
     boardElement.querySelector(`[data-index="${i}"]`),
@@ -288,8 +371,8 @@ async function animateClearing(cells) {
 }
 
 function currentTurnText() {
-  const name = game.current === humanPlayer ? "あなた" : "AI";
-  return `${name}の番です（${game.current === 0 ? "先手" : "後手"}）。`;
+  const name = OWNER_NAME[ownerKey(game.current)];
+  return `${name}の番です（${seatName(game.current)}）。`;
 }
 
 // ---------- 対局 ----------
@@ -321,12 +404,23 @@ async function playMove(action) {
   renderBoard();
 
   await animateClearing(clearCells);
-  if (version !== gameVersion) return; // 待っている間に学習開始・リセットされた
+  if (version !== gameVersion) {
+    return; // 待っている間に学習開始・リセットされた
+  }
 
   removeClearedStones(game, clearCells);
-  if (winner !== null)
-    return finishGame(winner === humanPlayer ? "win" : "lose");
-  if (isDraw(game)) return finishGame("draw");
+  if (winner !== null) {
+    if (winner === humanPlayer) {
+      finishGame("win");
+    } else {
+      finishGame("lose");
+    }
+    return;
+  }
+  if (isDraw(game)) {
+    finishGame("draw");
+    return;
+  }
 
   game.current = 1 - player;
   gameBusy = false;
@@ -339,18 +433,20 @@ async function playMove(action) {
 
 // 探索も Q 値の更新もせず、最善手だけを打つ。
 function playAIMove(version) {
-  if (version !== gameVersion) return;
-  const values = qTable.get(stateKey(game, game.current)) || ZEROS;
+  if (version !== gameVersion) {
+    return;
+  }
+  const values = getValues(game, game.current);
   playMove(chooseAction(values, legalActions(game), 0));
 }
 
 function startHumanGame() {
   cancelGame();
   game = createGame();
-  humanPlayer = Math.random() < 0.5 ? 0 : 1;
+  humanPlayer = Math.floor(Math.random() * 2);
   renderBoard();
   setStatus(
-    `あなたは${humanPlayer === 0 ? "先手" : "後手"}です。${currentTurnText()}`,
+    `あなたは${seatName(humanPlayer)}です。${currentTurnText()}`,
   );
   if (game.current !== humanPlayer) {
     const version = gameVersion;
@@ -452,7 +548,9 @@ async function resetLearning() {
 
 boardElement.addEventListener("click", (event) => {
   const button = event.target.closest("button");
-  if (button && !button.disabled) playMove(Number(button.dataset.index));
+  if (button !== null && !button.disabled) {
+    playMove(Number(button.dataset.index));
+  }
 });
 startButton.addEventListener("click", startTraining);
 stopButton.addEventListener("click", stopTraining);
