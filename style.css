@@ -39,7 +39,7 @@ h1 {
 }
 
 #controls {
-    margin-top: 24px;
+    margin-top: 20px;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
@@ -336,4 +336,38 @@ h2 + #rules {
 .book-link:hover,
 .book-link:focus-visible {
     background: rgba(0, 191, 165, 0.25);
+}
+
+.ad-slot {
+    margin: 0 0 16px;
+    padding: 12px;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    background: #1e293b;
+}
+
+.ad-label {
+    margin: 0 0 8px;
+    color: #94a3b8;
+    font-size: 0.75rem;
+    text-align: left;
+}
+
+.ad-image-link {
+    display: block;
+    height: 240px; /* 画像の読み込み前に高さを確保して、レイアウトのずれを防ぐ */
+    padding: 8px;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.ad-image-link img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.ad-slot .book-link {
+    margin: 12px 0 0;
 }
