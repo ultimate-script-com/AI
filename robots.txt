@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://ultimate-script.com/sitemap.xml
