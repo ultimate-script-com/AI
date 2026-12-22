@@ -39,7 +39,7 @@
    両者の目的が同じなので Q 表は1つを共有し、
    手番側の価値として Q(s,a) ← Q + α(r − max Q(s')) を更新する。 */
   const Q = new Float32Array((1 << 18) * 9);
-  const EPISODES = 1800000,
+  const EPISODES = 2560000,
     CHUNK = 10000,
     ALPHA = 0.2,
     MAX_STEPS = 60;
