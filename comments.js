@@ -24,7 +24,6 @@ const comments = ref(db, "comments");
 const latest = query(comments, limitToLast(50)); // 表示は新しい50件
 
 const $ = (id) => document.getElementById(id);
-const nameInput = $("comment-name");
 const textInput = $("comment-text");
 const sendButton = $("comment-send");
 const errorEl = $("comment-error");
@@ -59,7 +58,7 @@ onChildAdded(latest, (snap, prevKey) => {
     const li = document.createElement("li");
     const meta = document.createElement("div");
     meta.className = "comment-meta";
-    meta.textContent = `${c.name}　${new Date(c.time).toLocaleDateString("ja-JP")}`;
+    meta.textContent = new Date(c.time).toLocaleDateString("ja-JP");
     const body = document.createElement("p");
     body.textContent = c.text; // textContentでHTMLの埋め込みを防ぐ
     li.append(meta, body);
@@ -84,7 +83,6 @@ $("comment-form").addEventListener("submit", async (e) => {
     errorEl.textContent = "";
     try {
         await push(comments, {
-            name: nameInput.value.trim() || "名無し",
             text,
             time: serverTimestamp(),
         });

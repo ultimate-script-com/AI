@@ -169,28 +169,25 @@ footer img {
     font-weight: normal;
 }
 #comment-form {
-    display: grid;
+    display: flex;
     gap: 8px;
 }
 #comment-form input,
-#comment-form textarea,
 #comment-form button {
+    min-height: 44px;
     font: inherit;
     color: var(--fg);
     background: var(--panel);
     border: 2px solid var(--line);
-    border-radius: 10px;
-    padding: 8px 12px;
+    border-radius: 999px;
+    padding: 6px 16px;
 }
-#comment-form input,
-#comment-form textarea {
-    width: 100%;
-    resize: vertical;
+#comment-form input {
+    flex: 1;
+    min-width: 0;
 }
 #comment-form button {
-    justify-self: end;
-    border-radius: 999px;
-    padding: 6px 18px;
+    flex: none;
     cursor: pointer;
 }
 #comment-form button:disabled {

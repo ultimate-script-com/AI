@@ -1,101 +1,162 @@
 <!doctype html>
 <html lang="ja">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>簡易チャット</title>
-<style>
-  :root { --bg:#e9eef2; --fg:#17232e; --card:#fff; --mine:#ffe27a; --sub:#5d6b78; --line:#c5d0d9; color-scheme: light; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#14202b; --fg:#e8eef3; --card:#233341; --mine:#6b5a12; --sub:#9fb0be; --line:#3a4c5c; color-scheme: dark; }
-  }
-  * { box-sizing: border-box; }
-  body { margin:0; height:100dvh; display:flex; flex-direction:column; background:var(--bg); color:var(--fg); font-family:system-ui, sans-serif; }
-  header, form { display:flex; gap:8px; padding:10px; background:var(--card); }
-  header { align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); }
-  h1 { font-size:1rem; margin:0; }
-  input, button { font:inherit; font-size:16px; padding:8px 12px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--fg); }
-  #name { width:9em; }
-  #text { flex:1; min-width:0; }
-  button { background:var(--mine); font-weight:bold; }
-  button:disabled { opacity:.5; }
-  main { flex:1; overflow-y:auto; padding:12px; }
-  .msg { display:flex; flex-direction:column; align-items:flex-start; margin-bottom:10px; }
-  .msg.mine { align-items:flex-end; }
-  .meta { font-size:.75rem; color:var(--sub); }
-  .body { max-width:80%; padding:8px 12px; border-radius:12px; background:var(--card); white-space:pre-wrap; overflow-wrap:anywhere; }
-  .mine .body { background:var(--mine); }
-  #status { margin:0; padding:0 10px; font-size:.8rem; color:var(--sub); }
-</style>
-</head>
-<body>
-<header>
-  <h1>簡易チャット</h1>
-  <input id="name" maxlength="20" placeholder="名前" aria-label="名前">
-</header>
-<main id="log" aria-live="polite"></main>
-<p id="status">接続中…</p>
-<form id="form">
-  <input id="text" maxlength="500" placeholder="メッセージ" aria-label="メッセージ" autocomplete="off">
-  <button id="send" disabled>送信</button>
-</form>
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1, viewport-fit=cover"
+        />
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
-import { getDatabase, ref, push, onChildAdded, onValue, query, limitToLast, serverTimestamp }
-  from "https://www.gstatic.com/firebasejs/12.0.0/firebase-database.js";
+        <title>虚数三目ならべ｜AIと遊ぶ新感覚の数学ゲーム</title>
+        <meta
+            name="description"
+            content="マスをクリックして虚数 i の指数を増やし、一列の和を−iにしたら勝ち。自己対戦で学習するAIと無料で遊べる、数学と戦略を組み合わせた三目ならべです。"
+        />
+        <meta name="robots" content="index, follow, max-image-preview:large" />
+        <meta name="theme-color" content="#17212b" />
+        <meta name="application-name" content="虚数三目ならべ" />
 
-const firebaseConfig = {
-  apiKey: "AIzaSyBuLKQjPRG7DBJmeAExnsOaAF8LToPM8zI",
-  authDomain: "chat-3fb58.firebaseapp.com",
-  databaseURL: "https://chat-3fb58-default-rtdb.firebaseio.com",
-  projectId: "chat-3fb58",
-  appId: "1:545618785166:web:476f9a1083774408b9aadf",
-};
+        <link rel="canonical" href="https://ultimate-script.com/" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link
+            rel="icon"
+            href="/favicon-32.png"
+            type="image/png"
+            sizes="32x32"
+        />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-const db = getDatabase(initializeApp(firebaseConfig));
-const messages = ref(db, "messages");
-const $ = id => document.getElementById(id);
-const log = $("log"), nameInput = $("name"), text = $("text"), status = $("status");
+        <meta property="og:locale" content="ja_JP" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="虚数三目ならべ" />
+        <meta
+            property="og:title"
+            content="虚数三目ならべ｜AIと遊ぶ新感覚の数学ゲーム"
+        />
+        <meta
+            property="og:description"
+            content="一列の和を−iにしたら勝ち。自己対戦で学習するAIと遊べる、虚数をテーマにした無料の三目ならべ。"
+        />
+        <meta property="og:url" content="https://ultimate-script.com/" />
+        <meta
+            property="og:image"
+            content="https://ultimate-script.com/ogp-imaginary-tic-tac-toe.png"
+        />
+        <meta
+            property="og:image:secure_url"
+            content="https://ultimate-script.com/ogp-imaginary-tic-tac-toe.png"
+        />
+        <meta property="og:image:type" content="image/png" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta
+            property="og:image:alt"
+            content="紫色に光る3×3の盤面と虚数 i を描いた虚数三目ならべの紹介画像"
+        />
 
-try { nameInput.value = localStorage.getItem("chatName") || ""; } catch {}
-nameInput.addEventListener("change", () => {
-  try { localStorage.setItem("chatName", nameInput.value); } catch {}
-});
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta
+            name="twitter:title"
+            content="虚数三目ならべ｜AIと遊ぶ新感覚の数学ゲーム"
+        />
+        <meta
+            name="twitter:description"
+            content="一列の和を−iにしたら勝ち。自己対戦で学習するAIと遊べる無料ゲーム。"
+        />
+        <meta
+            name="twitter:image"
+            content="https://ultimate-script.com/ogp-imaginary-tic-tac-toe.png"
+        />
 
-onValue(ref(db, ".info/connected"), snap => {
-  $("send").disabled = !snap.val();
-  status.textContent = snap.val() ? "" : "接続中…";
-});
+        <script type="application/ld+json">
+            {
+                "@context": "https://schema.org",
+                "@type": "WebApplication",
+                "name": "虚数三目ならべ",
+                "url": "https://ultimate-script.com/",
+                "description": "虚数 i の指数をマスごとに増やし、一列の和を−iにすることを目指す、AI対戦型の無料数学ゲーム。",
+                "applicationCategory": "GameApplication",
+                "genre": ["数学ゲーム", "ボードゲーム", "三目ならべ"],
+                "operatingSystem": "Web browser",
+                "inLanguage": "ja",
+                "offers": {
+                    "@type": "Offer",
+                    "price": "0",
+                    "priceCurrency": "JPY"
+                }
+            }
+        </script>
 
-onChildAdded(query(messages, limitToLast(100)), snap => {
-  const m = snap.val();
-  const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
-  const mine = m.name === (nameInput.value.trim() || "名無し");
+        <link rel="stylesheet" href="style.css" />
+    </head>
+    <body>
+        <header>
+            <h1>虚数三目ならべ</h1>
+            <p class="subtitle">
+                どこに打っても良い、列の和を
+                <strong>-<i>i</i></strong>
+                にしたら勝ち
+            </p>
+        </header>
 
-  const item = document.createElement("div");
-  item.className = mine ? "msg mine" : "msg";
-  const meta = document.createElement("span");
-  meta.className = "meta";
-  meta.textContent = `${m.name}  ${new Date(m.time).toLocaleString("ja-JP", { month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit" })}`;
-  const body = document.createElement("div");
-  body.className = "body";
-  body.textContent = m.text; // textContentでHTML埋め込みを防ぐ
-  item.append(meta, body);
-  log.append(item);
+        <main>
+            <div class="board-area">
+                <div id="board" role="group" aria-label="盤面"></div>
+            </div>
+            <div class="bar">
+                <p id="status" role="status"></p>
+                <button type="button" id="reset">リセット</button>
+            </div>
+        </main>
 
-  if (atBottom) log.scrollTop = log.scrollHeight;
-}, err => { status.textContent = "読み込めません。ルールを確認してください: " + err.message; });
+        <footer>
+            <a
+                href="https://link.amazon/B07uLXNcm"
+                target="_blank"
+                rel="sponsored noopener"
+            >
+                <img
+                    src="https://m.media-amazon.com/images/W/BW_MEDIAX_AVIF_MEASUREMENT_1306696-T4/images/I/71sBPyGvOwL._SL1500_.jpg"
+                    alt="ニュートン超図解新書 最強に面白い 虚数"
+                    loading="lazy"
+                />
+            </a>
+            <a
+                href="https://link.amazon/B07FdhRY0"
+                target="_blank"
+                rel="sponsored noopener"
+            >
+                <img
+                    src="https://m.media-amazon.com/images/W/BW_MEDIAX_AVIF_MEASUREMENT_1306696-T4/images/I/81QWZh9HS4L._SL1310_.jpg"
+                    alt="別冊 虚数とは何か 改訂版 Newton別冊"
+                    loading="lazy"
+                />
+            </a>
+        </footer>
 
-$("form").addEventListener("submit", e => {
-  e.preventDefault();
-  const value = text.value.trim();
-  if (!value) return;
-  text.value = "";
-  push(messages, { name: nameInput.value.trim() || "名無し", text: value, time: serverTimestamp() })
-    .catch(err => { status.textContent = "送信できません: " + err.message; text.value = value; });
-  log.scrollTop = log.scrollHeight;
-});
-</script>
-</body>
+        <section id="comments" aria-labelledby="comments-title" data-nosnippet>
+            <h2 id="comments-title">ゲームの感想</h2>
+            <form id="comment-form">
+                <input
+                    id="comment-text"
+                    maxlength="300"
+                    required
+                    placeholder="感想を書く"
+                    aria-label="感想"
+                    autocomplete="off"
+                    enterkeyhint="send"
+                />
+                <button type="submit" id="comment-send" disabled>投稿</button>
+            </form>
+            <p class="comment-note">
+                投稿は誰でも読めます。個人情報は書かないでください。
+            </p>
+            <p id="comment-error" role="alert"></p>
+            <p id="comment-empty">読み込み中…</p>
+            <ul id="comment-list"></ul>
+        </section>
+
+        <script src="script.js" defer></script>
+        <script type="module" src="comments.js"></script>
+    </body>
 </html>
