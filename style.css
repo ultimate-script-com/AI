@@ -156,3 +156,72 @@ footer img {
     height: calc(100% - 16px);
     object-fit: contain;
 }
+
+/* 感想コメント欄 */
+#comments {
+    width: min(100%, 400px);
+    margin: 24px auto 0;
+    padding: 0 12px 16px;
+}
+#comments h2 {
+    margin: 0 0 8px;
+    font-size: 1.25rem;
+    font-weight: normal;
+}
+#comment-form {
+    display: grid;
+    gap: 8px;
+}
+#comment-form input,
+#comment-form textarea,
+#comment-form button {
+    font: inherit;
+    color: var(--fg);
+    background: var(--panel);
+    border: 2px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 12px;
+}
+#comment-form input,
+#comment-form textarea {
+    width: 100%;
+    resize: vertical;
+}
+#comment-form button {
+    justify-self: end;
+    border-radius: 999px;
+    padding: 6px 18px;
+    cursor: pointer;
+}
+#comment-form button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+#comment-form :focus-visible {
+    outline: 3px solid var(--fg);
+    outline-offset: 3px;
+}
+.comment-note,
+.comment-meta,
+#comment-empty {
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+#comment-error:empty,
+#comment-empty:empty {
+    display: none;
+}
+#comment-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+#comment-list li {
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+}
+#comment-list p {
+    margin: 2px 0 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
