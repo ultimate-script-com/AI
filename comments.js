@@ -11,13 +11,12 @@ import {
     onChildRemoved,
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-database.js";
 
-// ▼ Firebaseコンソールに表示される値に置き換える
 const firebaseConfig = {
-    apiKey: "YOUR_API_KEY",
-    authDomain: "YOUR_PROJECT.firebaseapp.com",
-    databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
-    projectId: "YOUR_PROJECT",
-    appId: "YOUR_APP_ID",
+    apiKey: "AIzaSyBuLKQjPRG7DBJmeAExnsOaAF8LToPM8zI",
+    authDomain: "chat-3fb58.firebaseapp.com",
+    databaseURL: "https://chat-3fb58-default-rtdb.firebaseio.com",
+    projectId: "chat-3fb58",
+    appId: "1:545618785166:web:476f9a1083774408b9aadf",
 };
 
 const db = getDatabase(initializeApp(firebaseConfig));
